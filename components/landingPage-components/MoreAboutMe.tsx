@@ -60,7 +60,7 @@ export default function MoreAboutMe() {
                     }}
                   >
                     Something clean, structured, with a rich text editor. That's
-                    what oraizive's trying to be: a minimal, structured, space
+                    what Oraizive's trying to be: a minimal, structured, space
                     to capture your thoughts
                   </p>
                 </div>
@@ -68,13 +68,13 @@ export default function MoreAboutMe() {
                 <div className="flex items-center gap-3 bg-muted w-fit">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
-                      Mohammed H
+                      Moe H
                     </p>
                     <p
                       className="text-xs text-muted-foreground"
                       style={{ fontStyle: "italic" }}
                     >
-                      Building oraizive
+                      Building Oraizive
                     </p>
                   </div>
                 </div>
