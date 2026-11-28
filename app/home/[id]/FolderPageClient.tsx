@@ -2712,7 +2712,7 @@ const TimelineClusterTrigger = memo(
         aria-label={`View ${count} clustered items`}
         {...props}
       >
-        <div className="relative h-[210px] w-[168px] transition-transform duration-300 ease-out group-hover:scale-[1.03]">
+        <div className="relative h-[210px] w-[168px] transition-transform duration-300 ease-out">
           {visibleItems.length === 1 && (
             <TimelineStackCard
               item={visibleItems[0]}
@@ -2737,22 +2737,22 @@ const TimelineClusterTrigger = memo(
             <>
               <TimelineStackCard
                 item={visibleItems[0]}
-                className="z-10 origin-bottom -rotate-12 -translate-x-5 translate-y-2 group-hover:-rotate-[17deg] group-hover:-translate-x-7 group-hover:translate-y-2.5"
+                className="z-10 origin-bottom -rotate-6 -translate-x-5 translate-y-2 group-hover:-rotate-[12deg] group-hover:-translate-x-7 group-hover:translate-y-2.5"
               />
               <TimelineStackCard
                 item={visibleItems[1]}
-                className="z-20 origin-bottom -rotate-1 -translate-x-0.5 -translate-y-0.5 group-hover:-rotate-1 group-hover:-translate-y-1.5"
+                className="z-20 origin-bottom rotate-3 -translate-x-0.5 -translate-y-0.5 group-hover:-rotate-1 group-hover:-translate-y-1.5"
               />
               <TimelineStackCard
                 item={visibleItems[2]}
-                className="z-30 origin-bottom rotate-8 translate-x-4.5 translate-y-1 group-hover:rotate-12 group-hover:translate-x-6.5 group-hover:translate-y-1.5"
+                className="z-30 origin-bottom rotate-[17deg] translate-x-4.5 translate-y-1 group-hover:rotate-[30deg] group-hover:translate-x-6.5 group-hover:translate-y-1.5"
               />
             </>
           )}
 
           <div className="absolute -bottom-2.5 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1 px-2.5 py-0.5 app-radius-full bg-card/95 border border-border shadow-md text-[11px] font-medium text-foreground whitespace-nowrap transition-transform duration-200 group-hover:scale-105">
             <span>{count} items</span>
-            <ChevronDown className="h-3 w-3 text-muted-foreground transition-transform duration-200 group-hover:translate-y-0.5" />
+            <ChevronDown className="h-3 w-3 text-muted-foreground transition-transform duration-200" />
           </div>
         </div>
       </button>
