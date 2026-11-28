@@ -1,5 +1,4 @@
 "use client";
-
 import {
   useCallback,
   useEffect,
@@ -476,10 +475,7 @@ export default function FolderNewDropdownBtn({
               </span>
               <span className="inline-flex items-center gap-1 shrink-0 ml-auto">
                 <kbd className="pointer-events-none border border-border inline-flex h-5 select-none items-center justify-center app-radius-md bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground whitespace-nowrap">
-                  Ctrl
-                </kbd>
-                <kbd className="pointer-events-none border border-border inline-flex h-5 select-none items-center justify-center app-radius-md bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground whitespace-nowrap">
-                  Shift
+                  Ctrl + Shift
                 </kbd>
                 <kbd className="pointer-events-none border border-border inline-flex h-5 select-none items-center justify-center app-radius-md bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground whitespace-nowrap">
                   O
@@ -496,10 +492,7 @@ export default function FolderNewDropdownBtn({
               </span>
               <span className="inline-flex items-center gap-1 shrink-0 ml-auto">
                 <kbd className="pointer-events-none border border-border inline-flex h-5 select-none items-center justify-center app-radius-md bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground whitespace-nowrap">
-                  Ctrl
-                </kbd>
-                <kbd className="pointer-events-none border border-border inline-flex h-5 select-none items-center justify-center app-radius-md bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground whitespace-nowrap">
-                  Shift
+                  Ctrl + Shift
                 </kbd>
                 <kbd className="pointer-events-none border border-border inline-flex h-5 select-none items-center justify-center app-radius-md bg-card px-1.5 font-mono text-[10px] font-medium text-muted-foreground whitespace-nowrap">
                   I
