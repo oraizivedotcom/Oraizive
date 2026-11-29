@@ -108,7 +108,8 @@ function FeatureItem({
   isEven: boolean;
 }) {
   const itemRef = useRef<HTMLDivElement>(null);
-  const featureMedia = FEATURE_VIDEOS[feature.title as keyof typeof FEATURE_VIDEOS];
+  const featureMedia =
+    FEATURE_VIDEOS[feature.title as keyof typeof FEATURE_VIDEOS];
 
   const { scrollYProgress } = useScroll({
     target: itemRef,
@@ -169,12 +170,15 @@ export default function FeaturesSection() {
       <MaxWContainer className="relative z-10">
         <SectionHeading
           SectionTitle="Features you'll love"
-          SectionSubTitle="Everything you need to create documents without the hassle."
+          SectionSubTitle="Everything you need to create documents and organize your stuff without the hassle."
+          classNameSubTitle=" mx-1"
+          className=" text-start"
         />
         <div className="space-y-32 py-12">
           {Features.map((feature, index) => {
             const isEven = index % 2 === 0;
-            if (!FEATURE_VIDEOS[feature.title as keyof typeof FEATURE_VIDEOS]) return null;
+            if (!FEATURE_VIDEOS[feature.title as keyof typeof FEATURE_VIDEOS])
+              return null;
             return (
               <FeatureItem key={index} feature={feature} isEven={isEven} />
             );
