@@ -186,9 +186,17 @@ function ToggleActionComponent({ node, updateAttributes }: NodeViewProps) {
   const [style, setStyle] = useState<ToggleStyle>(DEFAULT_STYLE);
 
   useEffect(() => {
-    if (!node.attrs.id) {
+    if (node.attrs.id) return;
+
+    // `updateAttributes` synchronously updates the ProseMirror node view. Run
+    // it after React has committed this effect so it cannot trigger a flushSync
+    // while React is still rendering (notably when the nested block controls
+    // cause this node view to mount).
+    const timer = window.setTimeout(() => {
       updateAttributes({ id: generateId() });
-    }
+    }, 0);
+
+    return () => window.clearTimeout(timer);
   }, [node.attrs.id, updateAttributes]);
 
   // Load any previously saved appearance for this toggle.
