@@ -302,7 +302,7 @@ const HomeContent = memo(({ children }: { children: ReactNode }) => {
               opacity: showTopFade ? fadeTransition.show : fadeTransition.hide,
               height: { ease: "easeInOut", duration: 0.2 },
             }}
-            className="app-radius-lg absolute top-0 left-0 w-full bg-gradient-to-b from-background from-0% via-background/65 via-45% to-100% to-transparent z-20 pointer-events-none -mb-16"
+            className={`${open && !isMobile ? "app-radius-tl-lg" : "app-radius-none"}absolute top-0 left-0 w-full bg-gradient-to-b from-background from-0% via-background/65 via-45% to-100% to-transparent z-20 pointer-events-none -mb-16`}
             aria-hidden
           />
           {promotedNoteRouteIsCurrent ? (

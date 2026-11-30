@@ -50,7 +50,7 @@ export const AccordionData = [
     itmevalue: "oraizivesfee",
     trigger: "is oraizive free?",
     content:
-      "Well, for now and as long as we're still in beta it's free. But as I add real-time collaboration and AI, there will be a fee for that, but it's going to be $8 a month.",
+      "Well, for now and as long as we're still in beta it's free. But as I add real-time collaboration and AI, there will be a fee for that, but it's going to be $4.33 per month.",
   },
   {
     id: "2",
@@ -65,26 +65,6 @@ export const AccordionData = [
     trigger: "Can I change my email?",
     content:
       "no unfortunately, you cannot change your email or transfer ownership of your account. BUT we're wokring on that ",
-  },
-] as const;
-export const HowToStartSteps = [
-  {
-    id: "1",
-    StepNum: "1",
-    Title: "Sign Up ",
-    Body: "Sign up effortlessly using OAuth or Magic Links no passwords required!.",
-  },
-  {
-    id: "2",
-    StepNum: "2",
-    Title: "Create Folder",
-    Body: "Setting up your folder is easier than you might think. From there, you can create tables and organize your work.",
-  },
-  {
-    id: "3",
-    StepNum: "3",
-    Title: "Start Writing",
-    Body: "Press '/' for commands, or start writing and experience the power of Simple, Structured Note Taking.",
   },
 ] as const;
 
