@@ -50,7 +50,7 @@ export const AccordionData = [
     itmevalue: "oraizivesfee",
     trigger: "is oraizive free?",
     content:
-      "Well, for now and as long as we're still in beta it's free. But as I add real-time collaboration and AI, there will be a fee for that, but it's going to be $4.33 per month.",
+      "Well, for now and as long as we're still in beta it's free. But as I add real-time collaboration and AI, there will be a fee for that, but it's going to be $4.33/month.",
   },
   {
     id: "2",
