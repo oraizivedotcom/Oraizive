@@ -15,6 +15,7 @@ import {
 import { Color } from "@tiptap/extension-color";
 import TextStyle from "@tiptap/extension-text-style";
 import { useState, useEffect, useRef, useCallback } from "react";
+import { NodeSelection } from "@tiptap/pm/state";
 import { defaultExtensions } from "./extensions";
 import { slashCommand, suggestionItems } from "./slash-command";
 import GenerativeMenuSwitch from "./generative/generative-menu-switch";
@@ -24,7 +25,6 @@ import { NodeSelector } from "./selectors/node-selector";
 import { TextButtons } from "./selectors/text-buttons";
 import { uploadFn } from "./image-upload";
 import { ColorSelector } from "./selectors/color-selector";
-import DragHandle from "@tiptap/extension-drag-handle-react";
 import { TableControls } from "./table-controls";
 import Highlight from "@tiptap/extension-highlight";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -55,7 +55,7 @@ const TailwindAdvancedEditor = ({
 }: {
   initialContent: any;
   onUpdate: (editor: EditorInstance) => void;
-  editorBubblePlacement: Boolean;
+  editorBubblePlacement: boolean;
   renderedInPane?: boolean;
   workingSpaceId?: Id<"folders">;
   /** Public documents cannot resolve workspace-only wiki links. */
@@ -71,7 +71,16 @@ const TailwindAdvancedEditor = ({
   const [items, setItems] = useState<any[]>([]);
   const [dragHandleColor, setDragHandleColor] = useState<string>();
   const [imagePreviewSrc, setImagePreviewSrc] = useState<string | null>(null);
-  const hoveredBlockRef = useRef<{ pos: number; size: number } | null>(null);
+  const hoveredBlockRef = useRef<{
+    pos: number;
+    size: number;
+    listItem?: { pos: number; size: number; type: string };
+  } | null>(null);
+  const [dragHandlePos, setDragHandlePos] = useState<{
+    x: number;
+    y: number;
+  } | null>(null);
+  const editorControlsRef = useRef<HTMLDivElement>(null);
   const plusMenuRef = useRef<HTMLDivElement>(null);
   const [plusMenuOpen, setPlusMenuOpen] = useState(false);
   const [plusMenuPos, setPlusMenuPos] = useState<{ x: number; y: number }>({
@@ -106,6 +115,8 @@ const TailwindAdvancedEditor = ({
       }
 
       setPlusMenuOpen(false);
+      hoveredBlockRef.current = null;
+      setDragHandlePos(null);
       if (!slashMenu) return;
 
       editorInstance.view.dom.dispatchEvent(
@@ -171,10 +182,17 @@ const TailwindAdvancedEditor = ({
     if (!hoveredBlock) return;
 
     const rect = buttonEl.getBoundingClientRect();
-    const insertAt = hoveredBlock.pos + hoveredBlock.size;
+    const fixedContainer = buttonEl.closest<HTMLElement>(".fixed");
+    const fixedContainerRect = fixedContainer?.getBoundingClientRect();
+    const insertAt = hoveredBlock.listItem
+      ? hoveredBlock.listItem.pos + hoveredBlock.listItem.size
+      : hoveredBlock.pos + hoveredBlock.size;
 
     setPlusMenuInsertAt(insertAt);
-    setPlusMenuPos({ x: rect.left, y: rect.bottom + 4 });
+    setPlusMenuPos({
+      x: rect.left - (fixedContainerRect?.left ?? 0),
+      y: rect.bottom + 4 - (fixedContainerRect?.top ?? 0),
+    });
     setPlusSearchQuery("");
     setSelectedIndex(0);
     setPlusMenuOpen(true);
@@ -184,15 +202,21 @@ const TailwindAdvancedEditor = ({
     if (plusMenuInsertAt === null) return;
     setPlusMenuOpen(false);
 
+    const listItem = hoveredBlockRef.current?.listItem;
+    const content = listItem
+      ? { type: listItem.type, content: [{ type: "paragraph" }] }
+      : { type: "paragraph" };
+    const cursorPos = plusMenuInsertAt + (listItem ? 2 : 1);
+
     editor
       .chain()
       .focus()
-      .insertContentAt(plusMenuInsertAt, { type: "paragraph" })
-      .setTextSelection(plusMenuInsertAt + 1)
+      .insertContentAt(plusMenuInsertAt, content)
+      .setTextSelection(cursorPos)
       .run();
 
-    const from = plusMenuInsertAt + 1;
-    const to = plusMenuInsertAt + 1;
+    const from = cursorPos;
+    const to = cursorPos;
     item.command({ editor, range: { from, to } });
   };
 
@@ -219,28 +243,133 @@ const TailwindAdvancedEditor = ({
     const hoveredBlock = hoveredBlockRef.current;
     if (!hoveredBlock) return;
 
-    editor
-      .chain()
-      .focus()
-      .deleteRange({
-        from: hoveredBlock.pos,
-        to: hoveredBlock.pos + hoveredBlock.size,
-      })
-      .run();
+    const { state, view } = editor;
+    view.focus();
+    view.dispatch(
+      state.tr
+        .setSelection(NodeSelection.create(state.doc, hoveredBlock.pos))
+        .deleteSelection()
+        .scrollIntoView(),
+    );
   };
 
-  const handleDragNodeChange = useCallback(
-    ({ node, pos }: { node: { nodeSize: number } | null; pos: number }) => {
-      hoveredBlockRef.current =
-        node && pos >= 0 ? { pos, size: node.nodeSize } : null;
+  const handleEditorMouseMove = useCallback(
+    (view: EditorInstance["view"], event: MouseEvent) => {
+      const coords = view.posAtCoords({
+        left: event.clientX,
+        top: event.clientY,
+      });
+      if (!coords) return false;
+
+      let resolvedPos = coords.pos;
+      const eventTarget = event.target;
+      const toggleContent =
+        eventTarget instanceof Element
+          ? eventTarget.closest<HTMLElement>("[data-node-view-content]")
+          : null;
+
+      if (toggleContent) {
+        const matchingBlock = Array.from(
+          toggleContent.querySelectorAll<HTMLElement>(
+            "p, h1, h2, h3, h4, h5, h6, pre, blockquote",
+          ),
+        )
+          .filter((element) => {
+            const rect = element.getBoundingClientRect();
+            return event.clientY >= rect.top && event.clientY <= rect.bottom;
+          })
+          .sort(
+            (a, b) =>
+              a.getBoundingClientRect().height -
+              b.getBoundingClientRect().height,
+          )[0];
+
+        if (matchingBlock) {
+          const blockPos = view.posAtDOM(matchingBlock, 0);
+          if (blockPos >= 0) resolvedPos = blockPos;
+        }
+      }
+
+      const $pos = view.state.doc.resolve(resolvedPos);
+      let target: { pos: number; size: number } | null = null;
+      let listItem: { pos: number; size: number; type: string } | undefined;
+
+      for (let depth = $pos.depth; depth > 0; depth -= 1) {
+        const node = $pos.node(depth);
+        if (node.type.name === "table") {
+          target = { pos: $pos.before(depth), size: node.nodeSize };
+          break;
+        }
+      }
+
+      for (let depth = $pos.depth; depth > 0; depth -= 1) {
+        const node = $pos.node(depth);
+        const pos = $pos.before(depth);
+
+        if (
+          !listItem &&
+          (node.type.name === "listItem" || node.type.name === "taskItem")
+        ) {
+          listItem = { pos, size: node.nodeSize, type: node.type.name };
+        }
+
+        if (
+          !target &&
+          node.isBlock &&
+          !["bulletList", "orderedList", "taskList"].includes(node.type.name)
+        ) {
+          target = { pos, size: node.nodeSize };
+        }
+      }
+
+      if (!target) return false;
+      const nextTarget = { ...target, listItem };
+      const currentTarget = hoveredBlockRef.current;
+      if (
+        currentTarget?.pos !== nextTarget.pos ||
+        currentTarget.listItem?.pos !== nextTarget.listItem?.pos
+      ) {
+        hoveredBlockRef.current = nextTarget;
+        const nodeElement = view.nodeDOM(target.pos) as HTMLElement | null;
+        const rect = nodeElement?.getBoundingClientRect();
+        const editorRect = editorControlsRef.current?.getBoundingClientRect();
+        setDragHandlePos({
+          x: Math.max(
+            4,
+            (rect?.left ?? event.clientX) - (editorRect?.left ?? 0) - 68,
+          ),
+          y: (rect?.top ?? event.clientY - 10) - (editorRect?.top ?? 0),
+        });
+      }
+      return false;
     },
     [],
   );
 
+  const startNestedDrag = (event: React.DragEvent<HTMLDivElement>) => {
+    const hoveredBlock = hoveredBlockRef.current;
+    if (!hoveredBlock || !editorInstance || !event.dataTransfer) return;
+
+    const { state, view } = editorInstance;
+    const selection = NodeSelection.create(state.doc, hoveredBlock.pos);
+    const slice = selection.content();
+    const clipboard = view.serializeForClipboard(slice);
+    event.dataTransfer.clearData();
+    event.dataTransfer.setData("text/html", clipboard.dom.innerHTML);
+    event.dataTransfer.setData("text/plain", clipboard.text);
+    event.dataTransfer.effectAllowed = "copyMove";
+
+    view.dispatch(state.tr.setSelection(selection));
+    (view as typeof view & { dragging: unknown }).dragging = {
+      slice: clipboard.slice,
+      move: !event.ctrlKey,
+    };
+  };
+
   return (
     <>
       <EditorRoot>
-        <div className="relative">
+        <div ref={editorControlsRef} className="relative">
           {editorInstance && (
             <>
               {!disableWikiLinks && (
@@ -253,12 +382,10 @@ const TailwindAdvancedEditor = ({
                 </>
               )}
               <TableControls editor={editorInstance} />
-              <DragHandle
-                editor={editorInstance}
-                onNodeChange={handleDragNodeChange}
-              >
+              {dragHandlePos && (
                 <div
-                  className={`lg:flex items-center justify-center hidden ${!renderedInPane && "mr-5"}`}
+                  className="absolute z-50 hidden items-center justify-center lg:flex"
+                  style={{ left: dragHandlePos.x, top: dragHandlePos.y }}
                 >
                   <Tooltip delayDuration={150} disableHoverableContent>
                     <TooltipTrigger asChild>
@@ -274,7 +401,7 @@ const TailwindAdvancedEditor = ({
                       >
                         <X
                           strokeWidth={2.7}
-                          className="h-3.5 w-3.5 group-hover:text-destructive"
+                          className="h-4 w-4 group-hover:text-destructive"
                         />
                       </button>
                     </TooltipTrigger>
@@ -288,42 +415,44 @@ const TailwindAdvancedEditor = ({
                     </TooltipContent>
                   </Tooltip>
 
-                  {!renderedInPane && (
-                    <Tooltip delayDuration={150} disableHoverableContent>
-                      <TooltipTrigger asChild>
-                        <button
-                          type="button"
-                          aria-label="Insert block below"
-                          className="flex p-px h-5 w-5 mt-0.5 items-center justify-center text-muted-foreground app-radius-lg opacity-50 transition-colors hover:bg-border"
-                          onMouseDown={(event) => {
-                            event.preventDefault();
-                            event.stopPropagation();
-                            openPlusMenu(event.currentTarget);
-                          }}
-                        >
-                          <Plus strokeWidth={3} className="h-4 w-4 " />
-                        </button>
-                      </TooltipTrigger>
-
-                      <TooltipContent
-                        side="left"
-                        align="center"
-                        className=" text-xs font-bold py-0.5 px-1.5"
+                  <Tooltip delayDuration={150} disableHoverableContent>
+                    <TooltipTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label="Insert block below"
+                        className="flex p-px h-5 w-5 mt-0.5 items-center justify-center text-muted-foreground app-radius-lg opacity-50 transition-colors hover:bg-border"
+                        onMouseDown={(event) => {
+                          event.preventDefault();
+                          event.stopPropagation();
+                          openPlusMenu(event.currentTarget);
+                        }}
                       >
-                        <p> Click to insert block below </p>
-                      </TooltipContent>
-                    </Tooltip>
-                  )}
+                        <Plus strokeWidth={3} className="h-5 w-5 " />
+                      </button>
+                    </TooltipTrigger>
+
+                    <TooltipContent
+                      side="left"
+                      align="center"
+                      className=" text-xs font-bold py-0.5 px-1.5"
+                    >
+                      <p> Click to insert block below </p>
+                    </TooltipContent>
+                  </Tooltip>
 
                   <Tooltip delayDuration={150} disableHoverableContent>
                     <TooltipTrigger asChild>
-                      <div className="flex h-5 w-5 items-center justify-center">
+                      <div
+                        draggable
+                        onDragStart={startNestedDrag}
+                        className="flex h-5 w-5 cursor-grab items-center justify-center active:cursor-grabbing"
+                      >
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
                           fill="none"
                           viewBox="0 0 24 24"
                           strokeWidth="3"
-                          className="h-4 w-4 opacity-90"
+                          className="h-5 w-5 opacity-90"
                           stroke={dragHandleColor}
                         >
                           <path
@@ -354,7 +483,7 @@ const TailwindAdvancedEditor = ({
                     </TooltipContent>
                   </Tooltip>
                 </div>
-              </DragHandle>
+              )}
             </>
           )}
           <EditorContent
@@ -365,6 +494,8 @@ const TailwindAdvancedEditor = ({
             editorProps={{
               handleDOMEvents: {
                 keydown: (_view, event) => handleCommandNavigation(event),
+                mousemove: (view, event) =>
+                  handleEditorMouseMove(view, event as MouseEvent),
               },
               handleClickOn: (view, _pos, node, nodePos, _event, direct) => {
                 if (!direct || node.type.name !== "image") {
