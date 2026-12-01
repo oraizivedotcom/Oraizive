@@ -294,11 +294,27 @@ const TailwindAdvancedEditor = ({
       let target: { pos: number; size: number } | null = null;
       let listItem: { pos: number; size: number; type: string } | undefined;
 
-      for (let depth = $pos.depth; depth > 0; depth -= 1) {
-        const node = $pos.node(depth);
-        if (node.type.name === "table") {
-          target = { pos: $pos.before(depth), size: node.nodeSize };
-          break;
+      const adjacentNodes = [
+        { node: $pos.nodeAfter, pos: $pos.pos },
+        {
+          node: $pos.nodeBefore,
+          pos: $pos.pos - ($pos.nodeBefore?.nodeSize ?? 0),
+        },
+      ];
+      const mediaNode = adjacentNodes.find(
+        ({ node }) => node && ["image", "youtube"].includes(node.type.name),
+      );
+      if (mediaNode?.node) {
+        target = { pos: mediaNode.pos, size: mediaNode.node.nodeSize };
+      }
+
+      if (!target) {
+        for (let depth = $pos.depth; depth > 0; depth -= 1) {
+          const node = $pos.node(depth);
+          if (node.type.name === "table") {
+            target = { pos: $pos.before(depth), size: node.nodeSize };
+            break;
+          }
         }
       }
 
