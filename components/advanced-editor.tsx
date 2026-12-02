@@ -400,7 +400,7 @@ const TailwindAdvancedEditor = ({
               <TableControls editor={editorInstance} />
               {dragHandlePos && (
                 <div
-                  className="absolute z-50 hidden items-center justify-center lg:flex"
+                  className="absolute z-20 hidden items-center justify-center lg:flex"
                   style={{ left: dragHandlePos.x, top: dragHandlePos.y }}
                 >
                   <Tooltip delayDuration={150} disableHoverableContent>
