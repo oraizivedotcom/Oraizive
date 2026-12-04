@@ -397,7 +397,7 @@ export const ToC = ({ items = [], editor, onActiveIdChange }: ToCProps) => {
 
   return (
     <div
-      className={`max-h-[40rem] ${
+      className={`min-h-[60vh] max-h-[60vh] ${
         isExpanded
           ? "overflow-y-auto scrollbar-gutter-stable [&::-webkit-scrollbar]:w-[0.4rem] [&::-webkit-scrollbar-thumb]:bg-border [&::-webkit-scrollbar-track]:bg-transparent"
           : "overflow-hidden"
