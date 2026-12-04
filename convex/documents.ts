@@ -788,29 +788,48 @@ export const getMentionItems = query({
     }
     const tableMap = new Map(allTables.map((t) => [String(t._id), t]));
 
-    const rawDocs = await ctx.db
-      .query("documents")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .order("desc")
-      .take(isSearching ? 60 : 30);
+    // Search the complete workspace, matching the global search dialog. The
+    // smaller recent-item list is only used when the mention menu opens
+    // without a query.
+    const getSearchableItems = async <T>(
+      query: {
+        collect: () => Promise<T[]>;
+        take: (limit: number) => Promise<T[]>;
+      },
+      recentItemLimit: number,
+    ) => (isSearching ? query.collect() : query.take(recentItemLimit));
 
-    const rawWhiteboards = await ctx.db
-      .query("whiteboards")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .order("desc")
-      .take(isSearching ? 40 : 20);
+    const rawDocs = await getSearchableItems(
+      ctx.db
+        .query("documents")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .order("desc"),
+      30,
+    );
 
-    const rawPdfs = await ctx.db
-      .query("pdfs")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .order("desc")
-      .take(isSearching ? 40 : 20);
+    const rawWhiteboards = await getSearchableItems(
+      ctx.db
+        .query("whiteboards")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .order("desc"),
+      20,
+    );
 
-    const rawLinks = await ctx.db
-      .query("links")
-      .withIndex("by_userId", (q) => q.eq("userId", userId))
-      .order("desc")
-      .take(isSearching ? 40 : 20);
+    const rawPdfs = await getSearchableItems(
+      ctx.db
+        .query("pdfs")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .order("desc"),
+      20,
+    );
+
+    const rawLinks = await getSearchableItems(
+      ctx.db
+        .query("links")
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
+        .order("desc"),
+      20,
+    );
 
     const formatDoc = (doc: any) => {
       const folder = doc.folderId
