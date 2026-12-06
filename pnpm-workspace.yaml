@@ -1,0 +1,7 @@
+allowBuilds:
+  '@heroui/shared-utils': true
+  core-js: true
+  esbuild: true
+  sharp: true
+blockExoticSubdeps: false
+shamefullyHoist: true
