@@ -2,7 +2,10 @@
 import { Button } from "../ui/button";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { useAppAuthHref } from "./useAppAuthHref";
+
 export default function SignUpToday() {
+  const appAuthHref = useAppAuthHref();
   return (
     <section
       className={cn(
@@ -24,11 +27,7 @@ export default function SignUpToday() {
 
         <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
           <Button size="lg" asChild className="w-full sm:w-auto">
-            <Link
-              prefetch={true}
-              href="/signup"
-              className="text-base font-medium"
-            >
+            <Link href={appAuthHref} className="text-base font-medium">
               Get Started for Free
             </Link>
           </Button>

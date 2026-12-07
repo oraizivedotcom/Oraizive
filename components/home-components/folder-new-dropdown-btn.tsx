@@ -11,6 +11,8 @@ import { useAction, useMutation } from "convex/react";
 import { useQuery } from "@/cache/useQuery";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { getDashboardSegments } from "@/lib/domains";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import {
   ChevronDown,
   FileSymlink,
@@ -131,6 +133,7 @@ export default function FolderNewDropdownBtn({
   const { toast } = useToast();
   const pathname = usePathname();
   const router = useRouter();
+  const dashboardPath = useDashboardPath();
   const { beginNoteDraft } = usePendingNoteDraftContext();
   const { beginWhiteboardDraft } = usePendingWhiteboardDraftContext();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -231,9 +234,10 @@ export default function FolderNewDropdownBtn({
       workingSpacesSlug: resolvedWorkingSpacesSlug,
       originPath: pathname,
     });
-    router.push(`/home/${resolvedWorkingSpaceId}/draft-${token}`);
+    router.push(dashboardPath(resolvedWorkingSpaceId, `draft-${token}`));
   }, [
     beginNoteDraft,
+    dashboardPath,
     pathname,
     resolveTargetTableId,
     resolvedWorkingSpaceId,
@@ -252,7 +256,9 @@ export default function FolderNewDropdownBtn({
         tableId: targetTableId,
         workingSpaceId: resolvedWorkingSpaceId,
       });
-      router.push(`/home/${resolvedWorkingSpaceId}/draft-whiteboard-${token}`);
+      router.push(
+        dashboardPath(resolvedWorkingSpaceId, `draft-whiteboard-${token}`),
+      );
     } catch (error) {
       console.error("Failed to create whiteboard:", error);
       toast({
@@ -318,7 +324,7 @@ export default function FolderNewDropdownBtn({
           action: (
             <Button variant="secondary" className="px-3 h-8" size="sm" asChild>
               <Link
-                href={`/home/${resolvedWorkingSpaceId}?table=${targetTableId}`}
+                href={`${dashboardPath(resolvedWorkingSpaceId)}?table=${targetTableId}`}
                 className="flex justify-center items-center gap-2 text-xs"
               >
                 <FileSymlink size={16} />
@@ -535,6 +541,7 @@ export function GlobalCreateHandler() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const dashboardPath = useDashboardPath();
   const { setOpenMobile } = useSidebar();
   const { beginNoteDraft } = usePendingNoteDraftContext();
   const { beginWhiteboardDraft } = usePendingWhiteboardDraftContext();
@@ -559,11 +566,9 @@ export function GlobalCreateHandler() {
   const createLink = useMutation(api.links.createLink);
   const fetchLinkMetadata = useAction(api.Linkmetadata.fetchLinkMetadata);
 
-  const pathSegments = pathname.split("/").filter(Boolean);
+  const pathSegments = getDashboardSegments(pathname);
   const currentItemId =
-    pathSegments.length >= 3 && pathSegments[0] === "home"
-      ? extractIdFromSlug(pathSegments[2])
-      : null;
+    pathSegments.length >= 2 ? extractIdFromSlug(pathSegments[1]) : null;
   const isItemRoute = Boolean(currentItemId);
   const currentItemLocation = useQuery(
     api.documents.getItemLocation,
@@ -685,9 +690,10 @@ export function GlobalCreateHandler() {
       originPath: pathname,
     });
     setOpenMobile(false);
-    router.push(`/home/${resolvedWorkingSpaceId}/draft-${token}`);
+    router.push(dashboardPath(resolvedWorkingSpaceId, `draft-${token}`));
   }, [
     beginNoteDraft,
+    dashboardPath,
     pathname,
     resolveTargetTableId,
     resolvedWorkingSpaceId,
@@ -707,9 +713,12 @@ export function GlobalCreateHandler() {
       workingSpaceId: resolvedWorkingSpaceId,
     });
     setOpenMobile(false);
-    router.push(`/home/${resolvedWorkingSpaceId}/draft-whiteboard-${token}`);
+    router.push(
+      dashboardPath(resolvedWorkingSpaceId, `draft-whiteboard-${token}`),
+    );
   }, [
     beginWhiteboardDraft,
+    dashboardPath,
     resolveTargetTableId,
     resolvedWorkingSpaceId,
     router,
@@ -959,7 +968,7 @@ export function GlobalCreateHandler() {
         action: (
           <Button variant="secondary" className="px-3 h-8" size="sm" asChild>
             <Link
-              href={`/home/${targetWorkingSpaceId}?table=${targetTableId}`}
+              href={`${dashboardPath(targetWorkingSpaceId)}?table=${targetTableId}`}
               className="flex justify-center items-center gap-2 text-xs"
             >
               <FileSymlink size={16} />

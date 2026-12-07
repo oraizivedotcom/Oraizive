@@ -10,6 +10,8 @@ import {
   BreadcrumbPage,
 } from "@/components/ui/breadcrumb";
 import { parseSlug } from "@/lib/parseSlug";
+import { getDashboardSegments } from "@/lib/domains";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import { useQuery } from "@/cache/useQuery";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -17,17 +19,15 @@ import { useMediaQuery } from "react-responsive";
 
 export default function BreadcrumbWithCustomSeparator() {
   const pathname = usePathname();
-  const pathSegments = pathname.split("/").filter((segment) => segment);
+  const dashboardPath = useDashboardPath();
+  const routeSegments = getDashboardSegments(pathname);
 
   const isMobile = useMediaQuery({ maxWidth: 640 });
   const isTabletAir_horizontal = useMediaQuery({ maxWidth: 1180 });
   const isTabletPro_horizontal = useMediaQuery({ maxWidth: 1366 });
 
-  const homeIndex = pathSegments.findIndex((segment) => segment === "home");
   const rawWorkingSpaceId =
-    homeIndex >= 0 && pathSegments.length > homeIndex + 1
-      ? pathSegments[homeIndex + 1]
-      : null;
+    routeSegments.length > 0 ? routeSegments[0] : null;
   const isValidWorkspaceId =
     rawWorkingSpaceId &&
     rawWorkingSpaceId !== "undefined" &&
@@ -62,37 +62,47 @@ export default function BreadcrumbWithCustomSeparator() {
     return name.length > 35 ? `${name.slice(0, 45)}...` : name;
   };
 
+  const breadcrumbs = [
+    {
+      href: dashboardPath(),
+      displayName: getTruncatedName("home"),
+    },
+    ...routeSegments.map((segment, index) => {
+      const pathToSegment = dashboardPath(...routeSegments.slice(0, index + 1));
+      let displayName;
+
+      if (index === 0) {
+        if (workspaceName) {
+          displayName = workspaceName;
+        } else if (segment === "undefined" || segment === "null") {
+          displayName = "Folder";
+        } else {
+          displayName = parseSlug(segment);
+        }
+      } else if (segment.toLowerCase() === "pdf") {
+        displayName = "PDF";
+      } else if (segment === "undefined" || segment === "null") {
+        displayName = "Document";
+      } else {
+        displayName = parseSlug(segment);
+      }
+
+      return {
+        href: pathToSegment,
+        displayName: getTruncatedName(displayName),
+      };
+    }),
+  ];
+
   return (
     <Breadcrumb className=" *:select-none w-full">
       <BreadcrumbList className="flex flex-nowrap overflow-hidden whitespace-nowrap text-primary !gap-0.5 scrollbar-none">
-        {pathSegments.map((segment, index) => {
-          const pathToSegment =
-            "/" + pathSegments.slice(0, index + 1).join("/");
-          const isLast = index === pathSegments.length - 1;
-
-          let displayName;
-
-          if (index === homeIndex + 1) {
-            if (workspaceName) {
-              displayName = workspaceName;
-            } else if (segment === "undefined" || segment === "null") {
-              displayName = "Folder";
-            } else {
-              displayName = parseSlug(segment);
-            }
-          } else if (segment.toLowerCase() === "pdf") {
-            displayName = "PDF";
-          } else if (segment === "undefined" || segment === "null") {
-            displayName = "Document";
-          } else {
-            displayName = parseSlug(segment);
-          }
-
-          displayName = getTruncatedName(displayName);
+        {breadcrumbs.map(({ href, displayName }, index) => {
+          const isLast = index === breadcrumbs.length - 1;
 
           return (
             <div
-              key={pathToSegment}
+              key={href}
               className="flex items-center justify-start flex-shrink-0"
             >
               <BreadcrumbItem>
@@ -103,7 +113,7 @@ export default function BreadcrumbWithCustomSeparator() {
                 ) : (
                   <BreadcrumbLink asChild>
                     <IntentPrefetchLink
-                      href={pathToSegment}
+                      href={href}
                       className="text-muted-foreground hover:text-primary transition-colors"
                     >
                       {displayName}

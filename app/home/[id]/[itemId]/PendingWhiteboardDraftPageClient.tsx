@@ -15,6 +15,7 @@ import {
   usePendingWhiteboardDraft,
   usePendingWhiteboardDraftContext,
 } from "@/components/home-components/PendingWhiteboardDraftProvider";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import type { AppState, BinaryFiles } from "@excalidraw/excalidraw/types";
 import type { ExcalidrawElement } from "@excalidraw/excalidraw/element/types";
 
@@ -35,6 +36,7 @@ export default function PendingWhiteboardDraftPageClient({
   token: string;
 }) {
   const { resolvedTheme } = useTheme();
+  const dashboardPath = useDashboardPath();
   const draft = usePendingWhiteboardDraft(token);
   const { isHydrated, retryDraft, updateDraft } =
     usePendingWhiteboardDraftContext();
@@ -52,10 +54,10 @@ export default function PendingWhiteboardDraftPageClient({
     const currentUrl = new URL(window.location.href);
     const expectedSlug = buildItemSlug(draft.title, draft.whiteboardId);
     if (!currentUrl.pathname.endsWith(`/${expectedSlug}`)) {
-      currentUrl.pathname = `/home/${draft.workingSpaceId}/${expectedSlug}`;
+      currentUrl.pathname = dashboardPath(draft.workingSpaceId, expectedSlug);
       window.history.replaceState({}, "", currentUrl.href);
     }
-  }, [draft, syncedWhiteboard]);
+  }, [dashboardPath, draft, syncedWhiteboard]);
 
   const updateWhiteboard = useMutation(api.whiteboards.updateWhiteboard);
   const saveLiveScene = useDebouncedCallback(

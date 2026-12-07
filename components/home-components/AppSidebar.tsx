@@ -83,6 +83,8 @@ import { ThemeToggle } from "../ThemeToggle";
 import { UserIcon } from "lucide-react";
 import Feedback from "./Feedback";
 import AccountSettingsDialog from "./AccountSettingsDialog";
+import { getDashboardSegments } from "@/lib/domains";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../ui/tooltip";
 import { useHoverTooltip } from "@/hooks/useHoverTooltip";
 import { usePaginatedQuery } from "@/cache/usePaginatedQuery";
@@ -288,6 +290,7 @@ const SidebarNavigation = memo(function SidebarNavigation({
   isMobile,
   open,
 }: SidebarNavigationProps) {
+  const dashboardPath = useDashboardPath();
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Navigation</SidebarGroupLabel>
@@ -298,10 +301,10 @@ const SidebarNavigation = memo(function SidebarNavigation({
               asChild
               variant="SidebarMenuButton"
               className={`px-2 h-8 group ${
-                pathname === "/home" ? "bg-border" : ""
+                ishome ? "bg-border" : ""
               }`}
             >
-              <IntentPrefetchLink href="/home">
+              <IntentPrefetchLink href={dashboardPath()}>
                 <HomeIcon className=" text-muted-foreground" size="16" />
                 <span>Home</span>
               </IntentPrefetchLink>
@@ -357,17 +360,18 @@ const PinnedNoteItem = memo(
       // Direct updates to paginated query results are complex and handled server-side
     });
     const router = useRouter();
+    const dashboardPath = useDashboardPath();
     const inputRef = useRef<HTMLInputElement>(null);
 
     const noteSlug = buildItemSlug(note.title || note.slug, note._id);
     const workspaceId = note.workingSpaceId ?? (note as any).folderId;
-    const notePath = `/home/${workspaceId}/${noteSlug}`;
+    const notePath = dashboardPath(workspaceId, noteSlug);
     const noteHref = notePath;
-    const pathSegments = pathname.split("/").filter(Boolean);
+    const pathSegments = getDashboardSegments(pathname);
     const isActive =
       pathname === notePath ||
-      (pathSegments.length >= 3 &&
-        extractIdFromSlug(pathSegments[2]) === note._id);
+      (pathSegments.length >= 2 &&
+        extractIdFromSlug(pathSegments[1]) === note._id);
 
     const handleContentMouseEnter = useCallback(() => {
       setIsHovered(true);
@@ -710,15 +714,22 @@ const PinnedUploadItem = memo(
     const updatePdf = useMutation(api.pdfs.updatePdf);
     const inputRef = useRef<HTMLInputElement>(null);
     const router = useRouter();
+    const dashboardPath = useDashboardPath();
 
     const workspaceId = pdf.workingSpaceId ?? (pdf as any).folderId;
-    const pdfPath = `/home/${workspaceId}/${buildItemSlug(pdf.title || "untitled-pdf", pdf._id)}`;
-    const legacyPdfPath = `/home/${workspaceId}/${generateSlug(pdf.title || "untitled-pdf")}`;
-    const pathSegments = pathname.split("/").filter(Boolean);
+    const pdfPath = dashboardPath(
+      workspaceId,
+      buildItemSlug(pdf.title || "untitled-pdf", pdf._id),
+    );
+    const legacyPdfPath = dashboardPath(
+      workspaceId,
+      generateSlug(pdf.title || "untitled-pdf"),
+    );
+    const pathSegments = getDashboardSegments(pathname);
     const isActive =
       pathname === pdfPath ||
       pathname === legacyPdfPath ||
-      extractIdFromSlug(pathSegments[2]) === pdf._id;
+      extractIdFromSlug(pathSegments[1]) === pdf._id;
     const pdfHref = pdfPath;
 
     const handleContentMouseEnter = useCallback(() => {
@@ -1056,6 +1067,7 @@ const PinnedWhiteboardItem = memo(
     const updateWhiteboard = useMutation(api.whiteboards.updateWhiteboard);
     const inputRef = useRef<HTMLInputElement>(null);
     const router = useRouter();
+    const dashboardPath = useDashboardPath();
 
     const whiteboardSlug = buildItemSlug(
       whiteboard.title || "untitled-whiteboard",
@@ -1063,15 +1075,18 @@ const PinnedWhiteboardItem = memo(
     );
     const workspaceId =
       whiteboard.workingSpaceId ?? (whiteboard as any).folderId;
-    const whiteboardPath = `/home/${workspaceId}/${whiteboardSlug}`;
-    const legacyWhiteboardPath = `/home/${workspaceId}/${generateSlug(whiteboard.title || "untitled-whiteboard")}`;
+    const whiteboardPath = dashboardPath(workspaceId, whiteboardSlug);
+    const legacyWhiteboardPath = dashboardPath(
+      workspaceId,
+      generateSlug(whiteboard.title || "untitled-whiteboard"),
+    );
     const whiteboardHref = whiteboardPath;
-    const pathSegments = pathname.split("/").filter(Boolean);
+    const pathSegments = getDashboardSegments(pathname);
     const isActive =
       pathname === whiteboardPath ||
       pathname === legacyWhiteboardPath ||
-      (pathSegments.length >= 3 &&
-        extractIdFromSlug(pathSegments[2]) === whiteboard._id);
+      (pathSegments.length >= 2 &&
+        extractIdFromSlug(pathSegments[1]) === whiteboard._id);
 
     const handleContentMouseEnter = useCallback(() => {
       setIsHovered(true);
@@ -1847,8 +1862,9 @@ const WorkspaceItem = memo(
       }
     });
     const inputRef = useRef<HTMLInputElement>(null);
+    const dashboardPath = useDashboardPath();
 
-    const workspaceHref = `/home/${workingSpace._id}`;
+    const workspaceHref = dashboardPath(workingSpace._id);
     const isActive = pathname === workspaceHref;
 
     const handleContentMouseEnter = useCallback(() => {
@@ -2093,7 +2109,8 @@ const UserAccountSection = memo(function UserAccountSection({
   isSigningOut,
   pathname,
 }: UserAccountSectionProps) {
-  const settingsHref = "/home/settings/profile";
+  const dashboardPath = useDashboardPath();
+  const settingsHref = dashboardPath("settings", "profile");
   const isSettingsActive = pathname === settingsHref;
   const [isAccountSettingsOpen, setIsAccountSettingsOpen] = useState(false);
   const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
@@ -2269,6 +2286,7 @@ const AppSidebar = React.memo(function AppSidebar({
   const { open, isMobile, sidebarWidth } = useSidebar();
   const pathname = usePathname();
   const router = useRouter();
+  const dashboardPath = useDashboardPath();
   const { beginNoteDraft } = usePendingNoteDraftContext();
   const createWorkingSpace = useMutation(
     api.folders.createFolder,
@@ -2407,7 +2425,10 @@ const AppSidebar = React.memo(function AppSidebar({
     return () => window.removeEventListener("resize", recalcSidebarScroll);
   }, [recalcSidebarScroll]);
 
-  const ishome = useMemo(() => pathname === "/home", [pathname]);
+  const ishome = useMemo(
+    () => getDashboardSegments(pathname).length === 0,
+    [pathname],
+  );
   const [hasLoadedSidebarData, setHasLoadedSidebarData] = useState(false);
 
   useEffect(() => {
@@ -2438,9 +2459,9 @@ const AppSidebar = React.memo(function AppSidebar({
         workingSpacesSlug,
         originPath: pathname,
       });
-      router.push(`/home/${workingSpaceId}/draft-${draft.token}`);
+      router.push(dashboardPath(workingSpaceId, `draft-${draft.token}`));
     },
-    [beginNoteDraft, pathname, router],
+    [beginNoteDraft, dashboardPath, pathname, router],
   );
 
   const handleSignOut = useCallback(async () => {

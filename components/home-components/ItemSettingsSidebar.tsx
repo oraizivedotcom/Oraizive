@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import { useMutation } from "convex/react";
 import { Pin, PinOff, X } from "lucide-react";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -54,6 +55,7 @@ export default function ItemSettingsSidebar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const dashboardPath = useDashboardPath();
   const [isAlertOpen, setIsAlertOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -141,7 +143,7 @@ export default function ItemSettingsSidebar({
       setIsDeleting(true);
       if (isViewingCurrent) {
         if (itemKind === "folder") {
-          router.push("/home");
+          router.push(dashboardPath());
         } else {
           router.back();
         }

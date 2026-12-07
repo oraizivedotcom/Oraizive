@@ -169,9 +169,9 @@ export default function NotePageClient({
       if (renderedInPane) {
         currentUrl.searchParams.set("paneTitle", nextSlug);
       } else {
-        const segments = currentUrl.pathname.split("/");
-        segments[3] = buildItemSlug(trimmedTitle, noteId);
-        currentUrl.pathname = segments.join("/");
+        const segments = currentUrl.pathname.split("/").filter(Boolean);
+        segments[segments.length - 1] = buildItemSlug(trimmedTitle, noteId);
+        currentUrl.pathname = `/${segments.join("/")}`;
         currentUrl.searchParams.delete("id");
       }
 

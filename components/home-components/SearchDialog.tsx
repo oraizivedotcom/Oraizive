@@ -22,6 +22,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useMutation } from "convex/react";
 import type { Id } from "@/convex/_generated/dataModel";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 
 import {
   Dialog,
@@ -154,8 +155,12 @@ function HighlightedText({ text, query }: { text: string; query: string }) {
 }
 
 function NoteItem({ note, onClick, isSelected, query, indented = false }: any) {
+  const dashboardPath = useDashboardPath();
   const workspaceId = note.workingSpaceId ?? note.folderId;
-  const href = `/home/${workspaceId}/${buildItemSlug(note.title || note.slug, note._id)}`;
+  const href = dashboardPath(
+    workspaceId,
+    buildItemSlug(note.title || note.slug, note._id),
+  );
   return (
     <IntentPrefetchLink
       href={href}
@@ -195,13 +200,17 @@ function buildPdfSlug(title?: string) {
 }
 
 function PdfItem({ pdf, onClick, isSelected, query, indented = false }: any) {
+  const dashboardPath = useDashboardPath();
   const pdfSlug = pdf.slug
     ? pdf.slug.startsWith("/")
       ? pdf.slug
       : `/${pdf.slug}`
     : "";
   const workspaceId = pdf.workingSpaceId ?? pdf.folderId;
-  const href = `/home/${workspaceId}/${buildItemSlug(pdf.title || pdf.slug, pdf._id)}`;
+  const href = dashboardPath(
+    workspaceId,
+    buildItemSlug(pdf.title || pdf.slug, pdf._id),
+  );
   return (
     <IntentPrefetchLink
       href={href}
@@ -246,13 +255,17 @@ function WhiteboardItem({
   query,
   indented = false,
 }: any) {
+  const dashboardPath = useDashboardPath();
   const whiteboardSlug = whiteboard.slug
     ? whiteboard.slug.startsWith("/")
       ? whiteboard.slug
       : `/${whiteboard.slug}`
     : "";
   const workspaceId = whiteboard.workingSpaceId ?? whiteboard.folderId;
-  const href = `/home/${workspaceId}/${buildItemSlug(whiteboard.title || whiteboard.slug, whiteboard._id)}`;
+  const href = dashboardPath(
+    workspaceId,
+    buildItemSlug(whiteboard.title || whiteboard.slug, whiteboard._id),
+  );
   return (
     <IntentPrefetchLink
       href={href}
@@ -597,6 +610,7 @@ export default function SearchDialog({
     useState<Id<"tables"> | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const dashboardPath = useDashboardPath();
   const convex = useConvex();
   const { beginNoteDraft } = usePendingNoteDraftContext();
   const { toast } = useToast();
@@ -717,7 +731,7 @@ export default function SearchDialog({
       const workspaceId = await createWorkspace({ name });
       setOpen(false);
       setQuery("");
-      router.push(`/home/${workspaceId}`);
+      router.push(dashboardPath(workspaceId));
     } catch (error) {
       console.error("Failed to create folder from search:", error);
       toast({
@@ -728,7 +742,14 @@ export default function SearchDialog({
     } finally {
       setIsCreatingWorkspace(false);
     }
-  }, [createWorkspace, debouncedQuery, isCreatingWorkspace, router, toast]);
+  }, [
+    createWorkspace,
+    dashboardPath,
+    debouncedQuery,
+    isCreatingWorkspace,
+    router,
+    toast,
+  ]);
 
   const handleCreateWorkspaceForItem = useCallback(async () => {
     const title = debouncedQuery.trim();
@@ -768,7 +789,7 @@ export default function SearchDialog({
         });
         setOpen(false);
         setQuery("");
-        router.push(`/home/${workspaceId}/draft-${draft.token}`);
+        router.push(dashboardPath(workspaceId, `draft-${draft.token}`));
         return;
       }
 
@@ -781,7 +802,9 @@ export default function SearchDialog({
       });
       setOpen(false);
       setQuery("");
-      router.push(`/home/${workspaceId}/${buildItemSlug(title, whiteboardId)}`);
+      router.push(
+        dashboardPath(workspaceId, buildItemSlug(title, whiteboardId)),
+      );
     } catch (error) {
       console.error("Failed to create folder item from search:", error);
       let cleanupFailed = false;
@@ -840,7 +863,7 @@ export default function SearchDialog({
         });
         setOpen(false);
         setQuery("");
-        router.push(`/home/${selectedWorkspaceId}/draft-${draft.token}`);
+        router.push(dashboardPath(selectedWorkspaceId, `draft-${draft.token}`));
         return;
       }
 
@@ -855,7 +878,10 @@ export default function SearchDialog({
         setOpen(false);
         setQuery("");
         router.push(
-          `/home/${selectedWorkspaceId}/${buildItemSlug(title, whiteboardId)}`,
+          dashboardPath(
+            selectedWorkspaceId,
+            buildItemSlug(title, whiteboardId),
+          ),
         );
       } catch (error) {
         console.error("Failed to create whiteboard from search:", error);
@@ -943,9 +969,12 @@ export default function SearchDialog({
     const note = allNotes[selectedIndex];
     if (!note || note.kind === "link") return;
     const workspaceId = note.workingSpaceId ?? note.folderId;
-    const href = `/home/${workspaceId}/${buildItemSlug(note.title || note.slug, note._id)}`;
+    const href = dashboardPath(
+      workspaceId,
+      buildItemSlug(note.title || note.slug, note._id),
+    );
     prefetchOnce(href, note.kind === "note" ? note._id : undefined);
-  }, [open, allNotes, selectedIndex, prefetchOnce]);
+  }, [open, allNotes, selectedIndex, prefetchOnce, dashboardPath]);
 
   useEffect(() => {
     if (!open) return;
@@ -996,7 +1025,10 @@ export default function SearchDialog({
         });
         const workspaceId = note.workingSpaceId ?? note.folderId;
         router.push(
-          `/home/${workspaceId}/${buildItemSlug(note.title || note.slug, note._id)}`,
+          dashboardPath(
+            workspaceId,
+            buildItemSlug(note.title || note.slug, note._id),
+          ),
         );
       } else if (note.kind === "note") {
         openPane({
@@ -1015,19 +1047,12 @@ export default function SearchDialog({
     event.preventDefault();
     setOpen(false);
     const workspaceId = note.workingSpaceId ?? note.folderId;
-    if (note.kind === "pdf") {
-      router.push(
-        `/home/${workspaceId}/${buildItemSlug(note.title || note.slug, note._id)}`,
-      );
-    } else if (note.kind === "whiteboard") {
-      router.push(
-        `/home/${workspaceId}/${buildItemSlug(note.title || note.slug, note._id)}`,
-      );
-    } else {
-      router.push(
-        `/home/${workspaceId}/${buildItemSlug(note.title || note.slug, note._id)}`,
-      );
-    }
+    router.push(
+      dashboardPath(
+        workspaceId,
+        buildItemSlug(note.title || note.slug, note._id),
+      ),
+    );
   };
 
   const isDebouncing = query !== debouncedQuery;

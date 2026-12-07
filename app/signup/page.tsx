@@ -27,6 +27,14 @@ import { motion } from "framer-motion";
 import { PAPER_PNG } from "@/lib/data";
 import oraiziveLogo from "@/public/oraizive-logo.png";
 import NoteImage from "@/public/LightModeImage.svg";
+import { isAppHost } from "@/lib/domains";
+
+function getPostAuthRedirectPath(): string {
+  if (typeof window === "undefined") return "/home";
+  const path = isAppHost(window.location.host) ? "/" : "/home";
+  return `${window.location.origin}${path}`;
+}
+
 function SignInWithMagicLink({
   handleLinkSent,
 }: {
@@ -49,7 +57,7 @@ function SignInWithMagicLink({
     setLoading(true);
     const formData = new FormData();
     formData.set("email", values.email);
-    formData.set("redirectTo", "/home");
+    formData.set("redirectTo", getPostAuthRedirectPath());
     try {
       await signIn("resend", formData);
       handleLinkSent();
@@ -259,8 +267,8 @@ function SignInWithGitHub() {
       type="button"
       onClick={() => {
         setLoading(true);
-        void signIn("github", { redirectTo: "/home" }).finally(() =>
-          setLoading(false),
+        void signIn("github", { redirectTo: getPostAuthRedirectPath() }).finally(
+          () => setLoading(false),
         );
       }}
       disabled={loading}
@@ -288,8 +296,8 @@ function SignInWithGoogle() {
       type="button"
       onClick={() => {
         setLoading(true);
-        void signIn("google", { redirectTo: "/home" }).finally(() =>
-          setLoading(false),
+        void signIn("google", { redirectTo: getPostAuthRedirectPath() }).finally(
+          () => setLoading(false),
         );
       }}
       disabled={loading}

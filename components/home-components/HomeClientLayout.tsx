@@ -42,6 +42,8 @@ import { resolveDraftTokenToRender } from "@/lib/pendingNoteDraft";
 import { getPrefetchedNote } from "@/lib/notePrefetchCache";
 import { preloadWhiteboardCanvas } from "@/lib/whiteboard-canvas";
 import { getPrefetchedWhiteboard } from "@/lib/whiteboardPrefetchCache";
+import { getDashboardSegments } from "@/lib/domains";
+import { DashboardRouteProvider } from "@/components/home-components/DashboardRouteContext";
 const fadeTransition = {
   show: { ease: "easeInOut" as const, duration: 0 },
   hide: { ease: "easeInOut" as const, duration: 0 },
@@ -85,8 +87,8 @@ const HomeContent = memo(({ children }: { children: ReactNode }) => {
   }, [handleScroll]);
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const pathSegments = pathname.split("/").filter((segment) => segment);
-  const homepage = pathname === "/home";
+  const pathSegments = getDashboardSegments(pathname);
+  const homepage = pathSegments.length === 0;
   const { activeDraftToken, getDraft, finishDraft } =
     usePendingNoteDraftContext();
   const rawNoteId = searchParams.get("id") as Id<"documents"> | null;
@@ -96,9 +98,7 @@ const HomeContent = memo(({ children }: { children: ReactNode }) => {
   ) as Id<"whiteboards"> | null;
 
   const currentItemSlug =
-    pathSegments.length >= 3 && pathSegments[0] === "home"
-      ? pathSegments[2]
-      : null;
+    pathSegments.length >= 2 ? pathSegments[1] : null;
   const routeDraftToken = currentItemSlug?.startsWith("draft-")
     ? currentItemSlug.slice("draft-".length)
     : null;
@@ -218,16 +218,14 @@ const HomeContent = memo(({ children }: { children: ReactNode }) => {
         rawNoteId === cachedRouteNote._id),
   );
 
-  const noteTitle = parseSlug(`${pathSegments[2] || ""}`);
+  const noteTitle = parseSlug(`${pathSegments[1] || ""}`);
   const isPdfRoute = Boolean(pdfId);
   const isWhiteboardRoute = Boolean(whiteboardId || routeWhiteboardDraftToken);
 
   const showTopFade = isWhiteboardRoute ? true : scrollTop > 0;
 
   const isNoteDetailRoute =
-    /^\/home\/[^/]+\/[^/]+\/?$/.test(pathname) &&
-    !isPdfRoute &&
-    !isWhiteboardRoute;
+    pathSegments.length === 2 && !isPdfRoute && !isWhiteboardRoute;
   const isPastFadeGrowThreshold = scrollTop > 180;
   const fadeHeight =
     !isNoteDetailRoute && isPastFadeGrowThreshold ? "8rem" : "4rem";
@@ -339,19 +337,29 @@ const HomeContent = memo(({ children }: { children: ReactNode }) => {
 
 HomeContent.displayName = "homeContent";
 
-const HomeClientLayout = memo(({ children }: { children: ReactNode }) => {
-  return (
-    <PendingNoteDraftProvider>
-      <PendingWhiteboardDraftProvider>
-        <SidebarProvider>
-          <HomePaneProvider>
-            <HomeContent>{children}</HomeContent>
-          </HomePaneProvider>
-        </SidebarProvider>
-      </PendingWhiteboardDraftProvider>
-    </PendingNoteDraftProvider>
-  );
-});
+const HomeClientLayout = memo(
+  ({
+    children,
+    isAppSubdomain = false,
+  }: {
+    children: ReactNode;
+    isAppSubdomain?: boolean;
+  }) => {
+    return (
+      <DashboardRouteProvider isAppSubdomain={isAppSubdomain}>
+        <PendingNoteDraftProvider>
+          <PendingWhiteboardDraftProvider>
+            <SidebarProvider>
+              <HomePaneProvider>
+                <HomeContent>{children}</HomeContent>
+              </HomePaneProvider>
+            </SidebarProvider>
+          </PendingWhiteboardDraftProvider>
+        </PendingNoteDraftProvider>
+      </DashboardRouteProvider>
+    );
+  },
+);
 
 HomeClientLayout.displayName = "homeClientLayout";
 

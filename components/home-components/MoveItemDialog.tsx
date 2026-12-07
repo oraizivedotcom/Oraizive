@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import { useMutation } from "convex/react";
 import {
   ChevronRight,
@@ -87,6 +88,7 @@ export default function MoveItemDialog({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const dashboardPath = useDashboardPath();
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -199,7 +201,7 @@ export default function MoveItemDialog({
           _id: item._id as Id<"tables">,
           targetWorkingSpaceId,
         });
-        destinationHref = `/home/${result.folderId}?tableId=${item._id}`;
+        destinationHref = `${dashboardPath(result.folderId)}?tableId=${item._id}`;
       } else if (item.kind === "note" || item.kind === "document") {
         const result = await moveNote({
           _id: item._id as Id<"documents">,
@@ -207,7 +209,7 @@ export default function MoveItemDialog({
           targetNotesTableId,
         });
         const noteSlug = buildItemSlug(item.title || result.slug, item._id);
-        destinationHref = `/home/${result.workingSpaceId}/${noteSlug}`;
+        destinationHref = dashboardPath(result.workingSpaceId, noteSlug);
         prefetchId = item._id as Id<"documents">;
 
         const currentItemId =
@@ -226,7 +228,7 @@ export default function MoveItemDialog({
           result.title || item.title || "untitled-pdf",
           item._id,
         );
-        destinationHref = `/home/${result.workingSpaceId}/${pdfSlug}`;
+        destinationHref = dashboardPath(result.workingSpaceId, pdfSlug);
 
         const currentItemId =
           searchParams.get("pdfId") ||
@@ -240,7 +242,7 @@ export default function MoveItemDialog({
           targetWorkingSpaceId,
           targetNotesTableId,
         });
-        destinationHref = `/home/${result.workingSpaceId}?linkId=${item._id}`;
+        destinationHref = `${dashboardPath(result.workingSpaceId)}?linkId=${item._id}`;
       } else if (item.kind === "whiteboard") {
         await moveWhiteboard({
           _id: item._id as Id<"whiteboards">,
@@ -251,7 +253,7 @@ export default function MoveItemDialog({
           item.title || "untitled-whiteboard",
           item._id,
         );
-        destinationHref = `/home/${targetWorkingSpaceId}/${wbSlug}`;
+        destinationHref = dashboardPath(targetWorkingSpaceId, wbSlug);
 
         const currentItemId =
           searchParams.get("whiteboardId") ||

@@ -11,6 +11,8 @@ import {
 } from "react";
 import { ChevronsRight, MoveDiagonal2, X } from "lucide-react";
 import { useParams, usePathname, useRouter } from "next/navigation";
+import { getDashboardSegments } from "@/lib/domains";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import NotePageClient from "@/app/home/[id]/[itemId]/NotePageClient";
 import PdfViewerPageClient from "@/app/home/[id]/[itemId]/PdfViewerPageClient";
 import FolderPageClient from "@/app/home/[id]/FolderPageClient";
@@ -94,17 +96,14 @@ function HomePaneDrawer({
   const rafRef = useRef<number>(0);
   const router = useRouter();
   const pathname = usePathname();
+  const dashboardPath = useDashboardPath();
   const params = useParams<{ id?: string | string[] }>();
   const workspaceId = useMemo(() => {
     const paramId = params?.id;
     if (paramId) return Array.isArray(paramId) ? paramId[0] : paramId;
 
-    const segments = pathname?.split("/").filter(Boolean) ?? [];
-    const homeIndex = segments.indexOf("home");
-    if (homeIndex !== -1 && segments[homeIndex + 1]) {
-      return segments[homeIndex + 1];
-    }
-    return undefined;
+    const segments = getDashboardSegments(pathname ?? "");
+    return segments[0];
   }, [params, pathname]);
   const collapseTooltip = useHoverTooltip(150);
   const expandTooltip = useHoverTooltip(150);
@@ -122,7 +121,7 @@ function HomePaneDrawer({
     if (!activeItem) return null;
 
     if (activeItem.type === "workspace") {
-      return `/home/${activeItem.id}`;
+      return dashboardPath(activeItem.id);
     }
 
     if (activeItem.type === "note") {
@@ -139,7 +138,7 @@ function HomePaneDrawer({
 
       const slug = buildItemSlug(titleOrSlug, activeItem.id);
 
-      return `/home/${spaceId}/${slug}`;
+      return dashboardPath(spaceId, slug);
     }
 
     const spaceId =
@@ -151,8 +150,8 @@ function HomePaneDrawer({
       activeItem.id,
     );
 
-    return `/home/${spaceId}/${slug}`;
-  }, [activeItem, noteDoc, pdfDoc, workspaceId]);
+    return dashboardPath(spaceId, slug);
+  }, [activeItem, dashboardPath, noteDoc, pdfDoc, workspaceId]);
 
   useEffect(() => {
     if (activeItem && !fullPageHref) {
