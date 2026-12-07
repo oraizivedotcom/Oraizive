@@ -61,6 +61,7 @@ import SkeletonTextAnimation from "@/components/ui/SkeletonTextAnimation";
 import LoadingAnimation from "@/components/ui/LoadingAnimation";
 import IntentPrefetchLink from "@/components/IntentPrefetchLink";
 import { useHomePane } from "@/components/home-components/HomePaneDrawer";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import {
   recordLastVisitedLocation,
   getLastVisitedTableForFolder,
@@ -3469,6 +3470,7 @@ function TimelineMiniCard({
   item: FolderEntry;
   folderId?: Id<"folders">;
 }) {
+  const dashboardPath = useDashboardPath();
   const isPdf = item.kind === "pdf";
   const isLink = item.kind === "link";
   const isWhiteboard = item.kind === "whiteboard";
@@ -3484,18 +3486,24 @@ function TimelineMiniCard({
   const pdfFolderId =
     (item as PdfItem).workingSpaceId ?? (item as any).folderId ?? folderId;
   const href = isWhiteboard
-    ? `/home/${whiteboardFolderId}/${buildItemSlug(
-        (item as WhiteboardItem).title || "untitled-whiteboard",
-        item._id,
-      )}`
-    : isPdf
-      ? `/home/${pdfFolderId}/${buildItemSlug(
-          (item as PdfItem).title || "untitled-pdf",
+    ? dashboardPath(
+        whiteboardFolderId,
+        buildItemSlug(
+          (item as WhiteboardItem).title || "untitled-whiteboard",
           item._id,
-        )}`
+        ),
+      )
+    : isPdf
+      ? dashboardPath(
+          pdfFolderId,
+          buildItemSlug((item as PdfItem).title || "untitled-pdf", item._id),
+        )
       : isLink
         ? (item as LinkItem).url
-        : `/home/${folderId}/${buildItemSlug((item as Note).title || (item as Note).slug, item._id)}`;
+        : dashboardPath(
+            folderId,
+            buildItemSlug((item as Note).title || (item as Note).slug, item._id),
+          );
 
   const openLink = () => {
     if (isLink) window.open(href, "_blank", "noopener,noreferrer");
@@ -3655,13 +3663,24 @@ function TimelineMiniCard({
   );
 }
 
-function getFolderItemDetails(item: FolderEntry, folderId?: Id<"folders">) {
+function getFolderItemDetails(
+  item: FolderEntry,
+  folderId?: Id<"folders">,
+  dashboardPath?: (...segments: Array<string | undefined | null>) => string,
+) {
+  const buildPath =
+    dashboardPath ??
+    ((...segments: Array<string | undefined | null>) =>
+      `/home/${segments.filter(Boolean).join("/")}`);
   if (item.kind === "whiteboard") {
     const board = item as WhiteboardItem;
     return {
       title: board.title || "Untitled whiteboard",
       subtitle: isWhiteboardEmpty(board) ? EMPTY_WHITEBOARD_MESSAGE : "",
-      href: `/home/${board.workingSpaceId ?? (board as any).folderId ?? folderId}/${buildItemSlug(board.title || "untitled-whiteboard", board._id)}`,
+      href: buildPath(
+        board.workingSpaceId ?? (board as any).folderId ?? folderId,
+        buildItemSlug(board.title || "untitled-whiteboard", board._id),
+      ),
     };
   }
   if (item.kind === "pdf") {
@@ -3669,7 +3688,10 @@ function getFolderItemDetails(item: FolderEntry, folderId?: Id<"folders">) {
     return {
       title: pdf.title || "Untitled PDF",
       subtitle: "PDF upload",
-      href: `/home/${pdf.workingSpaceId ?? (pdf as any).folderId ?? folderId}/${buildItemSlug(pdf.title || "untitled-pdf", pdf._id)}`,
+      href: buildPath(
+        pdf.workingSpaceId ?? (pdf as any).folderId ?? folderId,
+        buildItemSlug(pdf.title || "untitled-pdf", pdf._id),
+      ),
     };
   }
   if (item.kind === "link") {
@@ -3690,7 +3712,10 @@ function getFolderItemDetails(item: FolderEntry, folderId?: Id<"folders">) {
     subtitle: note.preview
       ? parseTiptapContentTruncateText(note.preview, 80)
       : getContentPreviewFromBody(note.body),
-    href: `/home/${folderId}/${buildItemSlug(note.title || note.slug, note._id)}`,
+    href: buildPath(
+      folderId,
+      buildItemSlug(note.title || note.slug, note._id),
+    ),
   };
 }
 
@@ -3839,7 +3864,8 @@ const FolderGridCard = memo(function FolderGridCard({
   onDelete?: (id: any) => void;
   searchQuery: string;
 }) {
-  const details = getFolderItemDetails(item, folderId);
+  const dashboardPath = useDashboardPath();
+  const details = getFolderItemDetails(item, folderId, dashboardPath);
   const { openPane } = useHomePane();
   const { toast } = useToast();
 
@@ -3913,7 +3939,8 @@ const FolderListCard = memo(function FolderListCard({
   onDelete?: (id: any) => void;
   searchQuery: string;
 }) {
-  const details = getFolderItemDetails(item, folderId);
+  const dashboardPath = useDashboardPath();
+  const details = getFolderItemDetails(item, folderId, dashboardPath);
   const { openPane } = useHomePane();
   const { toast } = useToast();
 

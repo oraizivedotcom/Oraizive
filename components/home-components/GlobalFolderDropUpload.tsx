@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/dialog";
 import { buildItemSlug } from "@/lib/slug";
 import { cn } from "@/lib/utils";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 
 type PendingUpload = {
   files: File[];
@@ -167,6 +168,7 @@ async function extractPdfFilesFromDrop(dataTransfer: DataTransfer) {
 
 export default function GlobalFolderDropUpload() {
   const router = useRouter();
+  const dashboardPath = useDashboardPath();
   const { toast } = useToast();
   const dragDepthRef = useRef(0);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -233,7 +235,7 @@ export default function GlobalFolderDropUpload() {
               file.name.replace(/\.pdf$/i, ""),
               pdfId,
             );
-            firstPdfRoute = `/home/${workingSpaceId}/${pdfSlug}`;
+            firstPdfRoute = dashboardPath(workingSpaceId, pdfSlug);
           }
         }
 
@@ -245,7 +247,7 @@ export default function GlobalFolderDropUpload() {
         if (firstPdfRoute) {
           router.push(firstPdfRoute);
         } else {
-          router.push(`/home/${workingSpaceId}`);
+          router.push(dashboardPath(workingSpaceId));
         }
       } catch (error) {
         console.error("Upload failed:", error);

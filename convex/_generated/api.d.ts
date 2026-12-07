@@ -24,6 +24,7 @@ import type * as otp_ResendOTP from "../otp/ResendOTP.js";
 import type * as otp_VerificationCodeEmail from "../otp/VerificationCodeEmail.js";
 import type * as pdfs from "../pdfs.js";
 import type * as tables from "../tables.js";
+import type * as userSubdomain from "../userSubdomain.js";
 import type * as users from "../users.js";
 import type * as whiteboards from "../whiteboards.js";
 
@@ -50,6 +51,7 @@ declare const fullApi: ApiFromModules<{
   "otp/VerificationCodeEmail": typeof otp_VerificationCodeEmail;
   pdfs: typeof pdfs;
   tables: typeof tables;
+  userSubdomain: typeof userSubdomain;
   users: typeof users;
   whiteboards: typeof whiteboards;
 }>;

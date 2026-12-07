@@ -13,6 +13,7 @@ import {
   usePendingNoteDraft,
   usePendingNoteDraftContext,
 } from "@/components/home-components/PendingNoteDraftProvider";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 
 export default function PendingNoteDraftPageClient({
   token,
@@ -21,22 +22,30 @@ export default function PendingNoteDraftPageClient({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const dashboardPath = useDashboardPath();
   const { noteWidth } = useNoteWidth();
   const draft = usePendingNoteDraft(token);
   const { isHydrated, updateDraft, retryDraft } = usePendingNoteDraftContext();
 
   useEffect(() => {
+    const draftPath = draft
+      ? dashboardPath(draft.workingSpaceId, `draft-${token}`)
+      : null;
     if (
       draft?.phase !== "ready" ||
       !draft.noteId ||
-      pathname !== `/home/${draft.workingSpaceId}/draft-${token}`
+      (pathname !== `/home/${draft.workingSpaceId}/draft-${token}` &&
+        pathname !== draftPath)
     ) {
       return;
     }
     router.replace(
-      `/home/${draft.workingSpaceId}/${buildItemSlug(draft.title, draft.noteId)}`,
+      dashboardPath(
+        draft.workingSpaceId,
+        buildItemSlug(draft.title, draft.noteId),
+      ),
     );
-  }, [draft, pathname, router, token]);
+  }, [dashboardPath, draft, pathname, router, token]);
 
   if (!draft && !isHydrated) {
     return null;

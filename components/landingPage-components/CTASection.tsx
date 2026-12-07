@@ -2,8 +2,10 @@
 import { Button } from "../ui/button";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { useAppAuthHref } from "./useAppAuthHref";
 
 export default function CTASection() {
+  const appAuthHref = useAppAuthHref();
   return (
     <section className="relative isolate overflow-hidden bg-background">
       <div className="mx-auto max-w-7xl px-6 pb-24 pt-10 sm:pb-32 lg:flex lg:px-8 lg:py-40">
@@ -17,7 +19,7 @@ export default function CTASection() {
             AI-powered Note Taking.
           </p>
           <div className="mt-10 flex items-center gap-x-6">
-            <Link href="/signup">
+            <Link href={appAuthHref}>
               <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
                 Get started
                 <ArrowRight className="ml-2 h-4 w-4" />

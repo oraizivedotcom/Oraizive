@@ -7,8 +7,10 @@ import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import oraiziveLogo from "@/public/oraizive-logo.png";
+import { useAppAuthHref } from "./useAppAuthHref";
 
 export default function Navbar() {
+  const appAuthHref = useAppAuthHref();
   const { scrollY } = useScroll();
   const [inView, setInView] = useState<boolean>(false);
   useMotionValueEvent(scrollY, "change", (latest) => {
@@ -66,7 +68,7 @@ export default function Navbar() {
           </nav>
         </div>
         <Button asChild className="relative group h-10">
-          <Link prefetch={true} href="/signup" className="text-sm font-medium">
+          <Link href={appAuthHref} className="text-sm font-medium">
             Login Or Create An Account
           </Link>
         </Button>

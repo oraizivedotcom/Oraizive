@@ -38,6 +38,7 @@ import { useQuery } from "@/cache/useQuery";
 import { api } from "@/convex/_generated/api";
 import { cn, formatNoteTimestamp } from "@/lib/utils";
 import type { Id } from "@/convex/_generated/dataModel";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -193,18 +194,19 @@ export default function ItemSettingsMenu({
     (normalizedKind === "link" ? (itemData as any)?.url : "") ??
     "Untitled";
 
+  const dashboardPath = useDashboardPath();
   const itemWorkspaceId = itemData?.workingSpaceId ?? itemData?.folderId;
   const newTabHref =
     normalizedKind === "folder"
-      ? `/home/${itemId}`
+      ? dashboardPath(itemId)
       : normalizedKind === "link"
         ? (itemData as any)?.url
         : normalizedKind === "table"
           ? itemData?.folderId
-            ? `/home/${itemData.folderId}?tableId=${itemId}`
+            ? `${dashboardPath(itemData.folderId)}?tableId=${itemId}`
             : null
           : itemWorkspaceId
-            ? `/home/${itemWorkspaceId}/${buildItemSlug(itemTitle, itemId)}`
+            ? dashboardPath(itemWorkspaceId, buildItemSlug(itemTitle, itemId))
             : null;
 
   const [open, setOpen] = useState(false);

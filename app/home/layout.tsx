@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { isAuthenticatedNextjs } from "@convex-dev/auth/nextjs/server";
 import HomeClientLayout from "@/components/home-components/HomeClientLayout";
 import { generateMetadata as generateSEOMetadata } from "@/lib/seo";
+import { isAppHost } from "@/lib/domains";
 
 export const metadata: Metadata = generateSEOMetadata({
   title: "Home",
@@ -21,5 +23,11 @@ export default async function HomeLayout({
     redirect("/");
   }
 
-  return <HomeClientLayout>{children}</HomeClientLayout>;
+  const isAppSubdomain = isAppHost((await headers()).get("host"));
+
+  return (
+    <HomeClientLayout isAppSubdomain={isAppSubdomain}>
+      {children}
+    </HomeClientLayout>
+  );
 }

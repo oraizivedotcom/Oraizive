@@ -181,10 +181,11 @@ export default function WhiteboardPageClient({
     try {
       const currentUrl = new URL(window.location.href);
       const segments = currentUrl.pathname.split("/").filter(Boolean);
-      if (segments.length >= 3 && segments[0] === "home") {
+      const itemIndex = segments[0] === "home" ? 2 : 1;
+      if (segments.length > itemIndex) {
         const expectedSlug = buildItemSlug(whiteboard.title, whiteboardId);
-        if (segments[2] !== expectedSlug) {
-          segments[2] = expectedSlug;
+        if (segments[itemIndex] !== expectedSlug) {
+          segments[itemIndex] = expectedSlug;
           currentUrl.pathname = "/" + segments.join("/");
           window.history.replaceState({}, "", currentUrl.href);
         }

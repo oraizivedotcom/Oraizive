@@ -31,7 +31,11 @@ import { useNoteWidth } from "@/hooks/useNoteWidth";
 import { useMediaQuery } from "react-responsive";
 import { Textarea } from "@/components/ui/textarea";
 
-export default function PublicDocumentView() {
+export default function PublicDocumentView({
+  expectedUsername,
+}: {
+  expectedUsername?: string;
+} = {}) {
   const { resolvedTheme, setTheme } = useTheme();
   const [isScrolled, setIsScrolled] = useState(false);
   const themeTooltip = useHoverTooltip(100);
@@ -55,6 +59,7 @@ export default function PublicDocumentView() {
   const getNote = useQuery(api.documents.getNoteById, {
     _id: noteid,
     isPublish: true,
+    ...(expectedUsername ? { expectedUsername } : {}),
   });
 
   const [content, setContent] = useState<JSONContent | undefined>(undefined);

@@ -36,6 +36,7 @@ import {
 import Link from "next/link";
 import { useMediaQuery } from "react-responsive";
 import { useHoverTooltip } from "@/hooks/useHoverTooltip";
+import { ROOT_DOMAIN, getPublicDocumentUrl } from "@/lib/domains";
 
 const FacebookIcon = (props: React.SVGProps<SVGSVGElement>) => (
   <svg viewBox="0 0 24 24" fill="currentColor" {...props}>
@@ -263,6 +264,12 @@ export default function PublicNote({
   );
 
   const getNote = useQuery(api.documents.getNoteById, { _id: noteId });
+  const viewer = useQuery(api.users.viewer, {});
+  const [currentHost, setCurrentHost] = useState<string | undefined>(undefined);
+
+  useEffect(() => {
+    setCurrentHost(window.location.host);
+  }, []);
 
   useEffect(() => {
     if (!getNote?.published || ogPreloadedRef.current) return;
@@ -276,6 +283,12 @@ export default function PublicNote({
 
   if (!getNote) return null;
 
+  const authorUsername = (getNote as any)?.authorUsername ?? viewer?.username;
+  const publicUrl = getPublicDocumentUrl(authorUsername, noteId, currentHost);
+  const displayDomain = authorUsername
+    ? `${authorUsername}.${ROOT_DOMAIN}`
+    : ROOT_DOMAIN;
+
   const handlePublished = async () => {
     if (getNote === undefined || getNote === null) {
       return null;
@@ -288,9 +301,7 @@ export default function PublicNote({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(
-        `https://oraizive.com/public/document/${noteId}`,
-      );
+      await navigator.clipboard.writeText(publicUrl);
       setIsCopied(true);
       copyTooltip.hide();
       setTimeout(() => setIsCopied(false), 2000);
@@ -429,7 +440,7 @@ export default function PublicNote({
                     />
                     <div className="p-2.5 bg-muted/40 border-t border-border space-y-0.5">
                       <p className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                        oraizive.com
+                        {displayDomain}
                       </p>
                       <p className="text-xs font-bold text-foreground line-clamp-1">
                         {getNote?.title?.trim() ||
@@ -462,7 +473,7 @@ export default function PublicNote({
                         - oraizive
                       </p>
                       <p className="text-[11px] text-muted-foreground">
-                        oraizive.com
+                        {displayDomain}
                       </p>
                     </div>
                   </div>
@@ -479,7 +490,7 @@ export default function PublicNote({
                     />
                     <div className="p-2.5 bg-card space-y-0.5 border-t border-border">
                       <p className="text-[11px] text-muted-foreground">
-                        oraizive.com
+                        {displayDomain}
                       </p>
                       <p className="text-xs font-bold text-foreground line-clamp-1">
                         {getNote?.title?.trim() ||
@@ -499,7 +510,7 @@ export default function PublicNote({
                   <div className="w-full border border-border rounded-[4px] p-2.5 bg-card text-card-foreground shadow-sm space-y-1.5">
                     <div className="pl-2.5 border-l-4 border-muted-foreground/40 space-y-1">
                       <p className="text-[11px] font-bold text-muted-foreground">
-                        oraizive.com
+                        {displayDomain}
                       </p>
                       <p className="text-xs font-bold text-primary hover:underline cursor-pointer line-clamp-1">
                         {getNote?.title?.trim() ||
@@ -571,7 +582,7 @@ export default function PublicNote({
                           isDark ? "text-[#25d366]/80" : "text-[#084c44]/75",
                         )}
                       >
-                        oraizive.com
+                        {displayDomain}
                       </p>
                     </div>
                   </div>
@@ -588,7 +599,7 @@ export default function PublicNote({
               <span className="w-full relative">
                 <Input
                   type="text"
-                  value={`https://oraizive.com/public/document/${noteId}`}
+                  value={publicUrl}
                   className="h-9 truncate flex-grow bg-gradient-to-r from-foreground from-70% via-transparent via-90% to-transparent to-95% text-transparent bg-clip-text"
                   disabled
                 />
@@ -630,7 +641,7 @@ export default function PublicNote({
                   <Link
                     target="_blank"
                     className="flex justify-center items-center gap-2 "
-                    href={`https://oraizive.com/public/document/${noteId}`}
+                    href={publicUrl}
                   >
                     <ExternalLink size={14} />
                     View site

@@ -50,6 +50,7 @@ import {
   folderItemGridCardClassName,
   type FolderItemCardItem,
 } from "@/components/home-components/FolderItemGridCard";
+import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
 type TaskItems = FunctionReturnType<typeof api.home.getTaskItems>;
 
 const homeMemoryCache: {
@@ -427,6 +428,7 @@ function WorkspaceCard({
   loading,
 }: WorkspaceCardProps) {
   const { openPane } = useHomePane();
+  const dashboardPath = useDashboardPath();
   const [isEditingName, setIsEditingName] = useState(false);
   const [editedName, setEditedName] = useState("");
   const nameInputRef = useRef<HTMLInputElement>(null);
@@ -515,7 +517,7 @@ function WorkspaceCard({
         >
           <IntentPrefetchLink
             draggable={false}
-            href={`/home/${workspace._id}`}
+            href={dashboardPath(workspace._id)}
             aria-label={`Open ${workspace.name || "Untitled"}`}
             className="absolute inset-0 z-[1]"
             onClick={(event) => {
@@ -669,6 +671,7 @@ function isEmptyWhiteboard(snapshot?: string) {
 function RecentItemCard({ item }: { item: RecentItem }) {
   const { openPane } = useHomePane();
   const { toast } = useToast();
+  const dashboardPath = useDashboardPath();
   const isLink = item.kind === "link";
   const workspaceId = isLink
     ? undefined
@@ -706,7 +709,7 @@ function RecentItemCard({ item }: { item: RecentItem }) {
             })();
   const href = isLink
     ? item.url
-    : `/home/${workspaceId}/${buildItemSlug(title, item._id)}`;
+    : dashboardPath(workspaceId, buildItemSlug(title, item._id));
   const cardClassName = `${folderItemGridCardClassName} h-[270px] w-[370px] shrink-0`;
   const settings = (
     <ItemSettingsMenu

@@ -2,6 +2,7 @@ import { getAuthUserId } from "@convex-dev/auth/server";
 import { mutation, query } from "./_generated/server";
 import { paginationOptsValidator } from "convex/server";
 import { v } from "convex/values";
+import { resolveAuthorUsername } from "./userSubdomain";
 
 export const viewer = query({
   args: {},
@@ -14,7 +15,10 @@ export const viewer = query({
     if (user === null) {
       throw new Error("User was deleted");
     }
-    return user;
+    return {
+      ...user,
+      username: resolveAuthorUsername(user),
+    };
   },
 });
 

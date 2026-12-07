@@ -9,6 +9,8 @@ import {
   extractTextFromTiptap,
   truncateText,
 } from "../lib/parse-tiptap-content";
+import { sanitizeUsername } from "../lib/username";
+import { ensureUserUsername, resolveAuthorUsername } from "./userSubdomain";
 
 const DOCUMENT_PREVIEW_MAX_CHARS = 200;
 const TREE_DOCUMENTS_PER_TABLE = 3;
@@ -153,6 +155,10 @@ export const updateDocument = mutation({
 
     if (doc.userId !== userId) {
       throw new ConvexError("Not authorized to update this document");
+    }
+
+    if (published === true) {
+      await ensureUserUsername(ctx, userId);
     }
 
     const generateSlugName = generateSlug(title ?? doc.title ?? "Untitled");
@@ -426,9 +432,10 @@ export const getDocumentById = query({
   args: {
     _id: v.id("documents"),
     isPublish: v.optional(v.boolean()) || false,
+    expectedUsername: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
-    const { _id, isPublish } = args;
+    const { _id, isPublish, expectedUsername } = args;
     const userId = await getAuthUserId(ctx);
     if (!userId && isPublish === false) {
       throw new ConvexError("Not authenticated");
@@ -437,13 +444,23 @@ export const getDocumentById = query({
     if (!doc) {
       throw new ConvexError("Document not found");
     }
-    if (doc.userId !== userId && doc.published === false) {
+    if (doc.userId !== userId && !doc.published) {
       throw new ConvexError("You are not authorized to access this document");
+    }
+    const author = doc.userId ? await ctx.db.get(doc.userId) : null;
+    const authorUsername = resolveAuthorUsername(author);
+    if (
+      expectedUsername &&
+      doc.userId !== userId &&
+      authorUsername !== sanitizeUsername(expectedUsername)
+    ) {
+      throw new ConvexError("Document not found");
     }
     const folderId = doc.folderId ?? (doc as any).workingSpaceId;
     const tableId = doc.tableId ?? (doc as any).notesTableId;
     return {
       ...doc,
+      authorUsername,
       folderId,
       workingSpaceId: folderId,
       tableId,
