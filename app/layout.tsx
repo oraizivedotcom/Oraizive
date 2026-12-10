@@ -30,6 +30,10 @@ export const metadata: Metadata = {
       "oraizive helps you capture your thoughts, organize them effortlessly and interact with your documents in one clean, modern interface.",
     path: "/",
   }),
+    other: {
+    "darkreader-lock": "",
+  },
+
 };
 
 export default function RootLayout({
