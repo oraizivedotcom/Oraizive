@@ -30,10 +30,9 @@ export const metadata: Metadata = {
       "oraizive helps you capture your thoughts, organize them effortlessly and interact with your documents in one clean, modern interface.",
     path: "/",
   }),
-    other: {
-    "darkreader-lock": "",
+  other: {
+    "darkreader-lock": "darkreader-lock",
   },
-
 };
 
 export default function RootLayout({
@@ -48,6 +47,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta name="darkreader-lock" content="darkreader-lock" />
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link
           rel="preload"

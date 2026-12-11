@@ -383,6 +383,7 @@ div.layer-ui__wrapper__top-right.zen-mode-transition {
   or use the "Copy code" button at https://ui.shadcn.com/themes */
 @layer base {
   :root {
+    color-scheme: light;
     --font-lato: var(--font-lato), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --placeholder: 0 0% 93.7255%;
     --selection-background: #94c4e270;
@@ -474,6 +475,7 @@ div.layer-ui__wrapper__top-right.zen-mode-transition {
   }
 
   .dark {
+    color-scheme: dark;
     --placeholder: 0 0% 93.7255%;
     --selection-background: #3b7ba370;
     --selection-color: #ffffff;
