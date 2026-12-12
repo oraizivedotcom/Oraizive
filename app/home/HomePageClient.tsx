@@ -83,7 +83,8 @@ export default function HomePageClient() {
       homeMemoryCache.recentItems = recentItemsQuery;
   }, [recentItemsQuery]);
   useEffect(() => {
-    if (taskItemsQuery !== undefined) homeMemoryCache.taskItems = taskItemsQuery;
+    if (taskItemsQuery !== undefined)
+      homeMemoryCache.taskItems = taskItemsQuery;
   }, [taskItemsQuery]);
 
   const viewer = viewerQuery ?? homeMemoryCache.viewer;
@@ -369,7 +370,7 @@ function Slider({
   return (
     <div ref={wrapperRef} className="relative w-full h-[270px] group">
       {canScrollLeft && (
-        <div className="absolute -left-1 top-0 bottom-0 w-16 md:w-20 bg-gradient-to-r from-background via-background/90 from-5% via-25% to-100% to-transparent z-[11] pointer-events-none" />
+        <div className="absolute -left-1 top-0 bottom-0 w-16 md:w-52 bg-gradient-to-r from-background via-background/90 from-5% via-15% to-100% to-transparent z-[11] pointer-events-none" />
       )}
       <div
         ref={scrollContainerRef}
@@ -379,7 +380,7 @@ function Slider({
         {children}
       </div>
       {canScrollRight && (
-        <div className="absolute -right-1 top-0 bottom-0 w-16 md:w-20 bg-gradient-to-l from-background via-background/90 from-5% via-25% to-100% to-transparent z-[11] pointer-events-none" />
+        <div className="absolute -right-1 top-0 bottom-0 w-16 md:w-52 bg-gradient-to-l from-background via-background/90 from-5% via-15% to-100% to-transparent z-[11] pointer-events-none" />
       )}
       {(canScrollRight || canScrollLeft) && (
         <div
