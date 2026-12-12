@@ -8,7 +8,7 @@ export default function MaxWContainer({
   className,
 }: MaxWContainerProps) {
   return (
-    <div className={`max-w-[1500px] mx-auto px-3.5 ${className}`}>
+    <div className={`max-w-[1500px] mx-auto md:px-6 px-2.5 ${className}`}>
       {children}
     </div>
   );
