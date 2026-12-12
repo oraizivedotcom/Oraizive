@@ -160,9 +160,9 @@ export default function HeroFolder({
                   key={card.id}
                   initial={false}
                   animate={{
-                    scale: isShufflingOut ? 0.95 : scale,
+                    scale: isShufflingOut ? 0.5 : scale,
                     x: isShufflingOut ? 60 : xOffset,
-                    y: isShufflingOut ? -35 : yOffset,
+                    y: isShufflingOut ? -25 : yOffset,
                     rotate: isShufflingOut ? 6 : rotation,
                     zIndex: zIndex,
                   }}
