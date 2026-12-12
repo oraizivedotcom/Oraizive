@@ -644,10 +644,14 @@ export default function SearchDialog({
     return () => clearTimeout(timer);
   }, [query]);
 
-  const searchTargets = useQuery(api.documents.getWorkspaceTree, {
-    searchQuery: debouncedQuery || undefined,
-  }) as any[] | undefined;
-  const viewer = useQuery(api.users.viewer, {});
+  const searchTargets = useQuery(
+    api.documents.getWorkspaceTree,
+    open ? { searchQuery: debouncedQuery || undefined } : "skip",
+  ) as any[] | undefined;
+  const viewer = useQuery(
+    api.users.viewer,
+    open || isAccountSettingsOpen ? {} : "skip",
+  );
   const creationWorkspaces = useQuery(
     api.folders.getRecentFolders,
     creationKind ? {} : "skip",
