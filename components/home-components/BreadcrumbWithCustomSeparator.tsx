@@ -114,7 +114,9 @@ export default function BreadcrumbWithCustomSeparator() {
                   <BreadcrumbLink asChild>
                     <IntentPrefetchLink
                       href={href}
-                      className="text-muted-foreground hover:text-primary transition-colors"
+                      className={`text-muted-foreground hover:text-primary transition-colors ${
+                        index === 0 ? "first-letter:uppercase" : ""
+                      }`}
                     >
                       {displayName}
                     </IntentPrefetchLink>

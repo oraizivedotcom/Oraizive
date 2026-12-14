@@ -456,7 +456,7 @@ export default function FolderNewDropdownBtn({
         </Button>
 
         <DropdownMenu onOpenChange={onOpenChange}>
-          <DropdownMenuTrigger asChild>
+          <DropdownMenuTrigger className="dropdown" asChild>
             <Button
               type="button"
               variant={variant}

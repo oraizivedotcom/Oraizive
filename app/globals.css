@@ -609,6 +609,16 @@ html {
   scroll-behavior: smooth;
 }
 
+button:active,
+a:active {
+  transform: scale(0.98);
+}
+
+button.dropdown:active,
+a.dropdown:active {
+  transform: none;
+}
+
 button.variant-default:focus,
 button.variant-default:active,
 a.variant-default {

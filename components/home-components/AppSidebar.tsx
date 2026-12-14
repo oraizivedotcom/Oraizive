@@ -300,9 +300,7 @@ const SidebarNavigation = memo(function SidebarNavigation({
             <Button
               asChild
               variant="SidebarMenuButton"
-              className={`px-2 h-8 group ${
-                ishome ? "bg-border" : ""
-              }`}
+              className={`px-2 h-8 group ${ishome ? "bg-border" : ""}`}
             >
               <IntentPrefetchLink href={dashboardPath()}>
                 <HomeIcon className=" text-muted-foreground" size="16" />
@@ -2131,7 +2129,7 @@ const UserAccountSection = memo(function UserAccountSection({
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu onOpenChange={popupGuard}>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenuTrigger className="dropdown" asChild>
               {isSigningOut ? (
                 <Button
                   variant="SidebarMenuButton"
