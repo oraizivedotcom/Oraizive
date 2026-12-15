@@ -649,7 +649,7 @@ const PinnedNotesList = memo(function PinnedNotesList({
           variant="Trigger"
           size="sm"
           onClick={() => setIsExpanded((currentValue) => !currentValue)}
-          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center"
+          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center noScale"
         >
           <span>{condensed ? "Documents" : "Pinned Documents"}</span>
           {isExpanded ? <ChevronDown size="13" /> : <ChevronRight size="13" />}
@@ -996,7 +996,7 @@ const PinnedUploadsList = memo(function PinnedUploadsList({
           variant="Trigger"
           size="sm"
           onClick={() => setIsExpanded((currentValue) => !currentValue)}
-          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center"
+          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center noScale"
         >
           <span>{condensed ? "Uploads" : "Pinned Uploads"}</span>
           {isExpanded ? <ChevronDown size="13" /> : <ChevronRight size="13" />}
@@ -1350,7 +1350,7 @@ const PinnedWhiteboardsList = memo(function PinnedWhiteboardsList({
           variant="Trigger"
           size="sm"
           onClick={() => setIsExpanded((currentValue) => !currentValue)}
-          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center"
+          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center noScale"
         >
           <span>{condensed ? "Whiteboards" : "Pinned Whiteboards"}</span>
           {isExpanded ? <ChevronDown size="13" /> : <ChevronRight size="13" />}
@@ -1615,7 +1615,7 @@ const PinnedLinksList = memo(function PinnedLinksList({
           variant="Trigger"
           size="sm"
           onClick={() => setIsExpanded((currentValue) => !currentValue)}
-          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center"
+          className=" px-0 h-6 text-xs gap-0.5 text-muted-foreground flex items-center justify-center noScale"
         >
           <span>{condensed ? "Links" : "Pinned Links"}</span>
           {isExpanded ? <ChevronDown size="13" /> : <ChevronRight size="13" />}
@@ -1762,7 +1762,7 @@ const PinnedItemsSection = memo(function PinnedItemsSection({
           variant="Trigger"
           size="sm"
           onClick={() => setIsExpanded((currentValue) => !currentValue)}
-          className="px-0 h-6 text-xs gap-1 text-muted-foreground flex items-center justify-center"
+          className="px-0 h-6 text-xs gap-1 text-muted-foreground flex items-center justify-center noScale"
         >
           <span>Pinned Items</span>
           {isExpanded ? <ChevronDown size="13" /> : <ChevronRight size="13" />}
@@ -2129,7 +2129,7 @@ const UserAccountSection = memo(function UserAccountSection({
       <SidebarMenu>
         <SidebarMenuItem>
           <DropdownMenu onOpenChange={popupGuard}>
-            <DropdownMenuTrigger className="dropdown" asChild>
+            <DropdownMenuTrigger className="noScale" asChild>
               {isSigningOut ? (
                 <Button
                   variant="SidebarMenuButton"

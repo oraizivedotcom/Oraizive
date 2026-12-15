@@ -1009,7 +1009,7 @@ function TableTab({ table }: { table: any }) {
             <TabsTrigger
               value={table._id}
               data-tab-id={table._id}
-              className=" px-4 py-2.5 app-radius-lg app-radius-b-none w-full text-start whitespace-nowrap flex items-center gap-1.5 border-2 border-transparent border-b-0 data-[state=active]:border-border"
+              className=" noScale px-4 py-2.5 app-radius-lg app-radius-b-none w-full text-start whitespace-nowrap flex items-center gap-1.5 border-2 border-transparent border-b-0 data-[state=active]:border-border"
               onDoubleClick={handleDoubleClick}
               aria-label="rename-table"
             >
@@ -3502,7 +3502,10 @@ function TimelineMiniCard({
         ? (item as LinkItem).url
         : dashboardPath(
             folderId,
-            buildItemSlug((item as Note).title || (item as Note).slug, item._id),
+            buildItemSlug(
+              (item as Note).title || (item as Note).slug,
+              item._id,
+            ),
           );
 
   const openLink = () => {
@@ -3712,10 +3715,7 @@ function getFolderItemDetails(
     subtitle: note.preview
       ? parseTiptapContentTruncateText(note.preview, 80)
       : getContentPreviewFromBody(note.body),
-    href: buildPath(
-      folderId,
-      buildItemSlug(note.title || note.slug, note._id),
-    ),
+    href: buildPath(folderId, buildItemSlug(note.title || note.slug, note._id)),
   };
 }
 
