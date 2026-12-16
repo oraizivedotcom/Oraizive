@@ -83,11 +83,11 @@ function FolderFrame({ video, poster }: { video: string; poster: string }) {
   return (
     <div className="relative">
       <div className="relative flex justify-start">
-        <FolderTab className="relative -mb-px" />
+        <FolderTab className="relative -m-px" />
       </div>
 
-      <div className="relative overflow-hidden app-radius-lg !rounded-tl-none border border-border border-t-0 bg-gradient-to-br from-primary via-primary/70 to-transparent p-1.5">
-        <div className="relative overflow-hidden app-radius-lg !rounded-tl-none">
+      <div className="relative overflow-hidden app-radius-2xl !rounded-tl-none bg-gradient-to-br from-primary from-20% via-primary/70 to-transparent md:p-[7px] p-[3px]">
+        <div className="relative overflow-hidden app-radius-xl !rounded-tl-none">
           <EagerVideo
             video={video}
             poster={poster}
@@ -134,16 +134,14 @@ function FeatureItem({
         <FolderFrame video={video} poster={poster} />
       </div>
       <div className="w-full md:w-1/2">
-        <div className="Desktop:h-80 flex flex-col items-start justify-end">
-          <div className="mb-4 flex items-start gap-4">
-            <div className="relative bg-primary/10 app-radius-lg p-3">
-              <feature.icon className="h-8 w-8 text-primary" />
-            </div>
+        <div className="Desktop:h-[28em] flex flex-col items-start justify-end">
+          <div className=" flex justify-start items-center gap-2 mb-4 relative bg-gradient-to-r from-primary/30 to-transparent app-radius-lg px-2.5 py-2">
+            <feature.icon strokeWidth={3} className="h-8 w-8 text-primary" />
+            <h3 className="text-2xl font-bold text-foreground md:text-4xl">
+              {feature.title}
+            </h3>
           </div>
-          <h3 className="mb-4 text-2xl font-bold text-foreground md:text-3xl">
-            {feature.title}
-          </h3>
-          <p className="text-lg leading-relaxed text-muted-foreground">
+          <p className="text-xl leading-relaxed text-muted-foreground">
             {feature.description}
           </p>
         </div>
@@ -154,10 +152,10 @@ function FeatureItem({
 
 export default function FeaturesSection() {
   return (
-    <Section sectionId="features" className="relative overflow-hidden bg-muted">
+    <Section sectionId="features" className="relative overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0 app-radius-lg"
+        className="pointer-events-none select-none absolute inset-0 app-radius-lg mask-image-gradient-both"
         style={{
           backgroundImage: `url(${NOISE_PNG})`,
           backgroundRepeat: "repeat",
