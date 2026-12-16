@@ -67,8 +67,8 @@ export default function HeroSection() {
         style={{
           backgroundImage: `url(${PAPER_PNG})`,
           backgroundRepeat: "repeat",
-          backgroundSize: "643px 360px",
-          opacity: 0.5,
+          backgroundSize: "cover",
+          opacity: 0.4,
           mixBlendMode: "multiply",
           zIndex: 5,
         }}

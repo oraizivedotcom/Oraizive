@@ -114,11 +114,11 @@ export default function SignInPage() {
     <div className=" force-light relative flex min-h-svh flex-col items-center justify-center p-6 md:p-10 overflow-hidden">
       <div
         aria-hidden="true"
-        className="pointer-events-none select-none absolute inset-0"
+        className="pointer-events-none select-none absolute inset-0 "
         style={{
           backgroundImage: `url(${PAPER_PNG})`,
           backgroundRepeat: "repeat",
-          backgroundSize: "643px 360px",
+          backgroundSize: "cover",
           opacity: 0.3,
           mixBlendMode: "multiply",
           zIndex: 5,
@@ -240,7 +240,7 @@ export default function SignInPage() {
               </div>
             </CardContent>
           </Card>
-          <div className="text-balance font-semibold text-center text-xs text-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-muted-foreground">
+          <div className="text-balance font-semibold text-center text-sm text-foreground [&_a]:underline [&_a]:underline-offset-4 hover:[&_a]:text-muted-foreground">
             By signing up and continue, you agree to our{" "}
             <Link target="_blank" prefetch={true} href="/terms-of-service">
               Terms of Service
@@ -267,9 +267,9 @@ function SignInWithGitHub() {
       type="button"
       onClick={() => {
         setLoading(true);
-        void signIn("github", { redirectTo: getPostAuthRedirectPath() }).finally(
-          () => setLoading(false),
-        );
+        void signIn("github", {
+          redirectTo: getPostAuthRedirectPath(),
+        }).finally(() => setLoading(false));
       }}
       disabled={loading}
     >
@@ -296,9 +296,9 @@ function SignInWithGoogle() {
       type="button"
       onClick={() => {
         setLoading(true);
-        void signIn("google", { redirectTo: getPostAuthRedirectPath() }).finally(
-          () => setLoading(false),
-        );
+        void signIn("google", {
+          redirectTo: getPostAuthRedirectPath(),
+        }).finally(() => setLoading(false));
       }}
       disabled={loading}
     >
