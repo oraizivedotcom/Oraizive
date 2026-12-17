@@ -1,6 +1,15 @@
 "use client";
 
-import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { createPortal } from "react-dom";
 import {
   AnnotationHighlightLayer,
   AnnotationsStoreProvider,
@@ -416,16 +425,26 @@ function SelectionActions({
           return;
         }
 
-        const toolbarHeight = 48;
+        const viewportRect = viewport.getBoundingClientRect();
+        const margin = 8;
+        const toolbarHeight =
+          toolbarRef.current?.getBoundingClientRect().height ?? 48;
         setPosition({
           left: Math.max(
-            8,
-            Math.min(rect.left + rect.width / 2, window.innerWidth - 8),
+            viewportRect.left + margin,
+            Math.min(
+              rect.left + rect.width / 2,
+              viewportRect.right - margin,
+            ),
           ),
           top:
-            rect.bottom + toolbarHeight + 8 <= window.innerHeight
+            rect.bottom + toolbarHeight + margin <=
+            viewportRect.bottom - margin
               ? rect.bottom + 8
-              : Math.max(8, rect.top - toolbarHeight - 8),
+              : Math.max(
+                  viewportRect.top + margin,
+                  rect.top - toolbarHeight - margin,
+                ),
         });
       });
     };
@@ -446,6 +465,8 @@ function SelectionActions({
     document.addEventListener("pointerdown", handlePointerDown, true);
     document.addEventListener("scroll", updatePosition, true);
     window.addEventListener("resize", updatePosition);
+    const resizeObserver = new ResizeObserver(updatePosition);
+    if (viewportRef.current) resizeObserver.observe(viewportRef.current);
 
     return () => {
       window.cancelAnimationFrame(frame);
@@ -456,8 +477,37 @@ function SelectionActions({
       document.removeEventListener("pointerdown", handlePointerDown, true);
       document.removeEventListener("scroll", updatePosition, true);
       window.removeEventListener("resize", updatePosition);
+      resizeObserver.disconnect();
     };
   }, [viewportRef]);
+
+  useLayoutEffect(() => {
+    const toolbar = toolbarRef.current;
+    const viewport = viewportRef.current;
+    if (!position || !toolbar || !viewport) return;
+
+    const viewportRect = viewport.getBoundingClientRect();
+    const toolbarRect = toolbar.getBoundingClientRect();
+    const margin = 8;
+    const minLeft = viewportRect.left + margin + toolbarRect.width / 2;
+    const maxLeft = viewportRect.right - margin - toolbarRect.width / 2;
+    const minTop = viewportRect.top + margin;
+    const maxTop = viewportRect.bottom - margin - toolbarRect.height;
+    const left =
+      minLeft > maxLeft
+        ? (viewportRect.left + viewportRect.right) / 2
+        : Math.max(minLeft, Math.min(position.left, maxLeft));
+    const top =
+      minTop > maxTop
+        ? (viewportRect.top + viewportRect.bottom - toolbarRect.height) / 2
+        : Math.max(minTop, Math.min(position.top, maxTop));
+
+    setPosition((current) =>
+      current && (current.left !== left || current.top !== top)
+        ? { left, top }
+        : current,
+    );
+  }, [position, viewportRef]);
 
   const getCurrentSelection = () => {
     const result = getSelection();
@@ -466,7 +516,9 @@ function SelectionActions({
   };
 
   return (
-    position && (
+    position &&
+    typeof document !== "undefined" &&
+    createPortal(
       <div
         ref={toolbarRef}
         role="toolbar"
@@ -508,7 +560,8 @@ function SelectionActions({
           <MessageSquare className="mr-1.5 h-4 w-4" />
           Comment
         </Button>
-      </div>
+      </div>,
+      document.body,
     )
   );
 }
@@ -1453,7 +1506,7 @@ function PdfViewerShell({
     <AnnotationsStoreProvider key={pdfId}>
       <Root
         source={fileUrl}
-        isZoomFitWidth
+        zoom={renderedInPane ? 1.03 : 1.51}
         className={cn(
           "pdf-viewer-shell relative h-full w-full overflow-hidden app-radius-none border-0 bg-background flex flex-col justify-stretch",
           open && !isMobile && !renderedInPane && "app-radius-tl-lg",
