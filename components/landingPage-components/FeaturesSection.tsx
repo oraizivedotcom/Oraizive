@@ -86,7 +86,7 @@ function FolderFrame({ video, poster }: { video: string; poster: string }) {
         <FolderTab className="relative -m-px" />
       </div>
 
-      <div className="relative overflow-hidden app-radius-2xl !rounded-tl-none bg-gradient-to-br from-primary from-20% via-primary/70 to-transparent md:p-[7px] p-[3px]">
+      <div className="relative overflow-hidden rounded-[1.3rem] !rounded-tl-none bg-gradient-to-br from-primary from-20% via-primary/70 to-transparent md:p-[7px] p-[3px]">
         <div className="relative overflow-hidden app-radius-xl !rounded-tl-none">
           <EagerVideo
             video={video}

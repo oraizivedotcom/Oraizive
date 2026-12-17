@@ -828,7 +828,7 @@ div[role="dialog"][data-state="open"]:has([data-sidebar="header"]) {
   .app-radius-lg,
   .app-radius-xl,
   .app-radius-2xl {
-    border-radius: calc(var(--radius) + 0.5rem);
+    border-radius: calc(var(--radius));
   }
 
   .app-radius-l-md {
