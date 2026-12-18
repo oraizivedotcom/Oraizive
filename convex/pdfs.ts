@@ -3,6 +3,7 @@ import { Doc } from "./_generated/dataModel";
 import { v } from "convex/values";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { paginationOptsValidator } from "convex/server";
+import { itemPriorityValidator, itemStatusValidator } from "./itemValidators";
 
 export const generateUploadUrl = mutation({
   args: {},
@@ -289,8 +290,8 @@ export const updatePdf = mutation({
     _id: v.id("pdfs"),
     title: v.optional(v.string()),
     favorite: v.optional(v.boolean()),
-    status: v.optional(v.string()),
-    priority: v.optional(v.string()),
+    status: v.optional(itemStatusValidator),
+    priority: v.optional(itemPriorityValidator),
     deadline: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, args) => {

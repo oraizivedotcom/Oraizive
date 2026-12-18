@@ -2,6 +2,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 import { linkMetadataValidator, linkPlatformValidator } from "./linkValidators";
+import { itemPriorityValidator, itemStatusValidator } from "./itemValidators";
 
 export default defineSchema({
   ...authTables,
@@ -54,8 +55,8 @@ export default defineSchema({
     body: v.optional(v.string()),
     preview: v.optional(v.string()),
     favorite: v.optional(v.boolean()),
-    status: v.optional(v.string()),
-    priority: v.optional(v.string()),
+    status: v.optional(itemStatusValidator),
+    priority: v.optional(itemPriorityValidator),
     deadline: v.optional(v.number()),
     published: v.optional(v.boolean()),
     createdAt: v.number(),
@@ -93,8 +94,8 @@ export default defineSchema({
     notesTableId: v.optional(v.any()),
     title: v.optional(v.string()),
     favorite: v.optional(v.boolean()),
-    status: v.optional(v.string()),
-    priority: v.optional(v.string()),
+    status: v.optional(itemStatusValidator),
+    priority: v.optional(itemPriorityValidator),
     deadline: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),
@@ -136,8 +137,8 @@ export default defineSchema({
     snapshot: v.optional(v.string()),
     preview: v.optional(v.string()),
     favorite: v.optional(v.boolean()),
-    status: v.optional(v.string()),
-    priority: v.optional(v.string()),
+    status: v.optional(itemStatusValidator),
+    priority: v.optional(itemPriorityValidator),
     deadline: v.optional(v.number()),
     createdAt: v.number(),
     updatedAt: v.number(),

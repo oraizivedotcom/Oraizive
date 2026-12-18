@@ -3,6 +3,7 @@ import { mutation, query } from "./_generated/server";
 import { Doc } from "./_generated/dataModel";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { paginationOptsValidator } from "convex/server";
+import { itemPriorityValidator, itemStatusValidator } from "./itemValidators";
 
 async function requireOwner(ctx: any, whiteboardId: any) {
   const userId = await getAuthUserId(ctx);
@@ -136,8 +137,8 @@ export const updateWhiteboard = mutation({
     snapshot: v.optional(v.string()),
     preview: v.optional(v.string()),
     favorite: v.optional(v.boolean()),
-    status: v.optional(v.string()),
-    priority: v.optional(v.string()),
+    status: v.optional(itemStatusValidator),
+    priority: v.optional(itemPriorityValidator),
     deadline: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, args) => {
