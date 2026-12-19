@@ -1,6 +1,7 @@
 import { query } from "./_generated/server";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { ConvexError } from "convex/values";
+import { ITEM_PRIORITIES, ITEM_STATUSES } from "../lib/item-properties";
 
 const RECENT_ITEM_LIMIT = 20;
 
@@ -55,81 +56,43 @@ export const getTaskItems = query({
     const userId = await getAuthUserId(ctx);
     if (!userId) throw new ConvexError("Not authenticated");
 
-    const [
-      urgentDocuments,
-      urgentPdfs,
-      urgentWhiteboards,
-      inProgressDocuments,
-      inProgressPdfs,
-      inProgressWhiteboards,
-    ] = await Promise.all([
+    const [documents, pdfs, whiteboards] = await Promise.all([
       ctx.db
         .query("documents")
-        .withIndex("by_userId_priority", (q) =>
-          q.eq("userId", userId).eq("priority", "urgent"),
-        )
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
         .collect(),
       ctx.db
         .query("pdfs")
-        .withIndex("by_userId_priority", (q) =>
-          q.eq("userId", userId).eq("priority", "urgent"),
-        )
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
         .collect(),
       ctx.db
         .query("whiteboards")
-        .withIndex("by_userId_priority", (q) =>
-          q.eq("userId", userId).eq("priority", "urgent"),
-        )
-        .collect(),
-      ctx.db
-        .query("documents")
-        .withIndex("by_userId_status", (q) =>
-          q.eq("userId", userId).eq("status", "in_progress"),
-        )
-        .collect(),
-      ctx.db
-        .query("pdfs")
-        .withIndex("by_userId_status", (q) =>
-          q.eq("userId", userId).eq("status", "in_progress"),
-        )
-        .collect(),
-      ctx.db
-        .query("whiteboards")
-        .withIndex("by_userId_status", (q) =>
-          q.eq("userId", userId).eq("status", "in_progress"),
-        )
+        .withIndex("by_userId", (q) => q.eq("userId", userId))
         .collect(),
     ]);
 
-    const sortByUpdatedAt = <
-      T extends { updatedAt: number; kind: string },
-    >(
-      items: T[],
-    ) => items.sort((a, b) => b.updatedAt - a.updatedAt);
+    const boardItems = [
+      ...documents.map((item) => ({ ...item, kind: "document" as const })),
+      ...pdfs.map((item) => ({ ...item, kind: "pdf" as const })),
+      ...whiteboards.map((item) => ({
+        ...item,
+        kind: "whiteboard" as const,
+      })),
+    ];
 
     return {
-      urgentItems: sortByUpdatedAt([
-        ...urgentDocuments.map((item) => ({
-          ...item,
-          kind: "document" as const,
-        })),
-        ...urgentPdfs.map((item) => ({ ...item, kind: "pdf" as const })),
-        ...urgentWhiteboards.map((item) => ({
-          ...item,
-          kind: "whiteboard" as const,
-        })),
-      ]),
-      inProgressItems: sortByUpdatedAt([
-        ...inProgressDocuments
-          .filter((item) => item.priority !== "urgent")
-          .map((item) => ({ ...item, kind: "document" as const })),
-        ...inProgressPdfs
-          .filter((item) => item.priority !== "urgent")
-          .map((item) => ({ ...item, kind: "pdf" as const })),
-        ...inProgressWhiteboards
-          .filter((item) => item.priority !== "urgent")
-          .map((item) => ({ ...item, kind: "whiteboard" as const })),
-      ]),
+      items: boardItems
+        .filter(
+          (item) =>
+            ITEM_STATUSES.some(
+              (status) => status !== "backlog" && status === item.status,
+            ) &&
+            ITEM_PRIORITIES.some(
+              (priority) =>
+                priority !== "no_priority" && priority === item.priority,
+            ),
+        )
+        .sort((a, b) => b.updatedAt - a.updatedAt),
     };
   },
 });

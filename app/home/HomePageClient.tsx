@@ -51,6 +51,7 @@ import {
   type FolderItemCardItem,
 } from "@/components/home-components/FolderItemGridCard";
 import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
+import TaskKanbanBoard from "@/components/home-components/TaskKanbanBoard";
 type TaskItems = FunctionReturnType<typeof api.home.getTaskItems>;
 
 const homeMemoryCache: {
@@ -213,35 +214,11 @@ export default function HomePageClient() {
         )}
       </div>
 
-      {taskItems && taskItems.urgentItems.length > 0 && (
-        <div className="mb-8">
-          <div className="mb-4">
-            <h2 className="text-foreground text-xl font-semibold">Urgent</h2>
-          </div>
-
-          <Slider child_type="noteCard ">
-            {taskItems.urgentItems.map((item) => (
-              <RecentItemCard key={`${item.kind}-${item._id}`} item={item} />
-            ))}
-          </Slider>
-        </div>
-      )}
-
-      {taskItems && taskItems.inProgressItems.length > 0 && (
-        <div className="mb-8">
-          <div className="mb-4">
-            <h2 className="text-foreground text-xl font-semibold">
-              In Progress
-            </h2>
-          </div>
-
-          <Slider child_type="noteCard ">
-            {taskItems.inProgressItems.map((item) => (
-              <RecentItemCard key={`${item.kind}-${item._id}`} item={item} />
-            ))}
-          </Slider>
-        </div>
-      )}
+      <TaskKanbanBoard
+        items={taskItems?.items}
+        loading={taskItems === undefined}
+        renderItem={(item) => <RecentItemCard item={item} compact />}
+      />
 
       {recentItems && recentItems.length !== 0 && (
         <div className="mb-8">
@@ -669,7 +646,13 @@ function isEmptyWhiteboard(snapshot?: string) {
   }
 }
 
-function RecentItemCard({ item }: { item: RecentItem }) {
+function RecentItemCard({
+  item,
+  compact = false,
+}: {
+  item: RecentItem;
+  compact?: boolean;
+}) {
   const { openPane } = useHomePane();
   const { toast } = useToast();
   const dashboardPath = useDashboardPath();
@@ -711,7 +694,10 @@ function RecentItemCard({ item }: { item: RecentItem }) {
   const href = isLink
     ? item.url
     : dashboardPath(workspaceId, buildItemSlug(title, item._id));
-  const cardClassName = `${folderItemGridCardClassName} h-[270px] w-[370px] shrink-0`;
+  const cardClassName = cn(
+    folderItemGridCardClassName,
+    compact ? "min-h-24 w-full" : "h-[270px] w-[370px] shrink-0",
+  );
   const settings = (
     <ItemSettingsMenu
       itemId={item._id}

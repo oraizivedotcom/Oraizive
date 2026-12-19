@@ -29,14 +29,9 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
+import type { ItemPriority, ItemStatus } from "@/lib/item-properties";
 
-export type ItemStatus =
-  | "backlog"
-  | "planned"
-  | "in_progress"
-  | "completed"
-  | "canceled";
-export type ItemPriority = "no_priority" | "urgent" | "high" | "medium" | "low";
+export type { ItemPriority, ItemStatus } from "@/lib/item-properties";
 
 type PropertyChanges = {
   status?: ItemStatus;

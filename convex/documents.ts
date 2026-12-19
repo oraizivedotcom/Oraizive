@@ -10,6 +10,7 @@ import {
   truncateText,
 } from "../lib/parse-tiptap-content";
 import { sanitizeUsername } from "../lib/username";
+import { itemPriorityValidator, itemStatusValidator } from "./itemValidators";
 import { ensureUserUsername, resolveAuthorUsername } from "./userSubdomain";
 
 const DOCUMENT_PREVIEW_MAX_CHARS = 200;
@@ -127,8 +128,8 @@ export const updateDocument = mutation({
     order: v.optional(v.number()),
     favorite: v.optional(v.boolean()),
     published: v.optional(v.boolean()),
-    status: v.optional(v.string()),
-    priority: v.optional(v.string()),
+    status: v.optional(itemStatusValidator),
+    priority: v.optional(itemPriorityValidator),
     deadline: v.optional(v.union(v.number(), v.null())),
   },
   handler: async (ctx, args) => {
