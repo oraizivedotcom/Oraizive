@@ -145,7 +145,7 @@ export default function HomePageClient() {
   }, [viewer]);
 
   return (
-    <MaxWContainer className="relative !max-w-[1200px]">
+    <MaxWContainer className="relative mt-12 min-h-[160vh] !max-w-[1200px]">
       <div className="overflow-hidden mb-14">
         <header className="flex flex-col justify-center items-start gap-2 relative">
           <h1 className="text-3xl sm:text-5xl font-bold text-primary">
@@ -214,25 +214,30 @@ export default function HomePageClient() {
         )}
       </div>
 
-      <TaskKanbanBoard
-        items={taskItems?.items}
-        loading={taskItems === undefined}
-        renderItem={(item) => <RecentItemCard item={item} compact />}
-      />
-
-      {recentItems && recentItems.length !== 0 && (
-        <div className="mb-8">
+      {(recentItems === undefined || recentItems.length > 0) && (
+        <div className="mb-24">
           <div className="mb-4">
             <h2 className="text-foreground text-xl font-semibold">Recent</h2>
           </div>
 
           <Slider child_type="noteCard ">
-            {recentItems.map((item) => (
-              <RecentItemCard key={`${item.kind}-${item._id}`} item={item} />
-            ))}
+            {recentItems === undefined
+              ? [1, 2, 3].map((i) => <RecentItemCardSkeleton key={i} />)
+              : recentItems.map((item) => (
+                  <RecentItemCard
+                    key={`${item.kind}-${item._id}`}
+                    item={item}
+                  />
+                ))}
           </Slider>
         </div>
       )}
+
+      <TaskKanbanBoard
+        items={taskItems?.items}
+        loading={taskItems === undefined}
+        renderItem={(item) => <RecentItemCard item={item} compact />}
+      />
     </MaxWContainer>
   );
 }
@@ -283,6 +288,27 @@ function WorkspaceCardSkeleton() {
         </CardFooter>
       </Card>
     </div>
+  );
+}
+
+function RecentItemCardSkeleton() {
+  return (
+    <Card className="relative flex h-[270px] w-[370px] shrink-0 flex-col overflow-hidden border border-border bg-card">
+      <CardHeader className="pb-3">
+        <div className="flex items-start gap-3">
+          <Skeleton className="mt-1 h-6 w-6 shrink-0" />
+          <div className="flex-1 space-y-2">
+            <Skeleton className="h-5 w-3/4" />
+            <Skeleton className="h-3 w-1/2" />
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="flex-1 space-y-2">
+        <Skeleton className="h-3 w-full" />
+        <Skeleton className="h-3 w-5/6" />
+        <Skeleton className="h-3 w-4/6" />
+      </CardContent>
+    </Card>
   );
 }
 
@@ -714,16 +740,20 @@ function RecentItemCard({
       item={item as FolderItemCardItem}
       title={title}
       subtitle={preview}
+      compact={compact}
+      showStatusAndPriority={!compact}
       action={
-        <div
-          className="flex items-center gap-2"
-          onClick={(event) => event.preventDefault()}
-        >
-          {item.favorite && (
-            <Pin className="h-4 w-4 shrink-0 fill-primary text-primary" />
-          )}
-          {settings}
-        </div>
+        compact ? undefined : (
+          <div
+            className="flex items-center gap-2"
+            onClick={(event) => event.preventDefault()}
+          >
+            {item.favorite && (
+              <Pin className="h-4 w-4 shrink-0 fill-primary text-primary" />
+            )}
+            {settings}
+          </div>
+        )
       }
     />
   );

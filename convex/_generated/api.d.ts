@@ -16,6 +16,7 @@ import type * as files from "../files.js";
 import type * as folders from "../folders.js";
 import type * as home from "../home.js";
 import type * as http from "../http.js";
+import type * as itemValidators from "../itemValidators.js";
 import type * as linkValidators from "../linkValidators.js";
 import type * as links from "../links.js";
 import type * as messages from "../messages.js";
@@ -43,6 +44,7 @@ declare const fullApi: ApiFromModules<{
   folders: typeof folders;
   home: typeof home;
   http: typeof http;
+  itemValidators: typeof itemValidators;
   linkValidators: typeof linkValidators;
   links: typeof links;
   messages: typeof messages;

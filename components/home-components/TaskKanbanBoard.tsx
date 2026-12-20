@@ -4,10 +4,11 @@ import {
   DragDropContext,
   Draggable,
   Droppable,
+  type DragStart,
+  type DragUpdate,
   type DropResult,
 } from "@hello-pangea/dnd";
-import { GripVertical } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
@@ -20,6 +21,27 @@ import { cn } from "@/lib/utils";
 type TaskItems = FunctionReturnType<typeof api.home.getTaskItems>["items"];
 type TaskItem = TaskItems[number];
 type BoardView = "status" | "priority";
+const TASK_BOARD_ORDER_STORAGE_KEY = "oraizive_task_board_column_order";
+
+function orderColumnItems<T extends { _id: string; kind: string }>(
+  items: T[],
+  order: string[],
+) {
+  const itemsById = new Map(
+    items.map((item) => [`${item.kind}:${item._id}`, item]),
+  );
+  const orderedItems = order
+    .map((id) => itemsById.get(id))
+    .filter((item): item is T => item !== undefined);
+  const orderedIds = new Set(
+    orderedItems.map((item) => `${item.kind}:${item._id}`),
+  );
+
+  return [
+    ...orderedItems,
+    ...items.filter((item) => !orderedIds.has(`${item.kind}:${item._id}`)),
+  ];
+}
 
 const BOARD_STATUSES = [
   { value: "planned", label: "Planned", color: "bg-muted-foreground" },
@@ -54,9 +76,110 @@ export default function TaskKanbanBoard({
 }) {
   const [boardView, setBoardView] = useState<BoardView>("status");
   const { toast } = useToast();
-  const updateNote = useMutation(api.documents.updateNote);
-  const updatePdf = useMutation(api.pdfs.updatePdf);
-  const updateWhiteboard = useMutation(api.whiteboards.updateWhiteboard);
+  const justDraggedRef = useRef(false);
+  const clearJustDraggedTimeoutRef = useRef<ReturnType<
+    typeof setTimeout
+  > | null>(null);
+  const cardRefs = useRef(new Map<string, HTMLElement>());
+  const [dropTarget, setDropTarget] = useState<{
+    droppableId: string;
+    index: number;
+  } | null>(null);
+  const [draggedHeight, setDraggedHeight] = useState<number | null>(null);
+  const [columnOrders, setColumnOrders] = useState<Record<string, string[]>>(
+    {},
+  );
+
+  useEffect(() => {
+    try {
+      const savedOrders = localStorage.getItem(TASK_BOARD_ORDER_STORAGE_KEY);
+      if (!savedOrders) return;
+
+      const parsed: unknown = JSON.parse(savedOrders);
+      if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+        return;
+      }
+
+      const validOrders: Record<string, string[]> = {};
+      for (const [columnId, order] of Object.entries(parsed)) {
+        if (
+          Array.isArray(order) &&
+          order.every((itemId): itemId is string => typeof itemId === "string")
+        ) {
+          validOrders[columnId] = order;
+        }
+      }
+      setColumnOrders(validOrders);
+    } catch {
+      setColumnOrders({});
+    }
+  }, []);
+  const updateNote = useMutation(api.documents.updateNote).withOptimisticUpdate(
+    (local, args) => {
+      const taskItems = local.getQuery(api.home.getTaskItems, {});
+      if (!taskItems) return;
+      local.setQuery(
+        api.home.getTaskItems,
+        {},
+        {
+          ...taskItems,
+          items: taskItems.items.map((item) =>
+            item._id === args._id
+              ? {
+                  ...item,
+                  status: args.status ?? item.status,
+                  priority: args.priority ?? item.priority,
+                }
+              : item,
+          ),
+        },
+      );
+    },
+  );
+  const updatePdf = useMutation(api.pdfs.updatePdf).withOptimisticUpdate(
+    (local, args) => {
+      const taskItems = local.getQuery(api.home.getTaskItems, {});
+      if (!taskItems) return;
+      local.setQuery(
+        api.home.getTaskItems,
+        {},
+        {
+          ...taskItems,
+          items: taskItems.items.map((item) =>
+            item._id === args._id
+              ? {
+                  ...item,
+                  status: args.status ?? item.status,
+                  priority: args.priority ?? item.priority,
+                }
+              : item,
+          ),
+        },
+      );
+    },
+  );
+  const updateWhiteboard = useMutation(
+    api.whiteboards.updateWhiteboard,
+  ).withOptimisticUpdate((local, args) => {
+    const taskItems = local.getQuery(api.home.getTaskItems, {});
+    if (!taskItems) return;
+    local.setQuery(
+      api.home.getTaskItems,
+      {},
+      {
+        ...taskItems,
+        items: taskItems.items.map((item) =>
+          item._id === args._id
+            ? {
+                ...item,
+                status: args.status ?? item.status,
+                priority: args.priority ?? item.priority,
+              }
+            : item,
+        ),
+      },
+    );
+  });
 
   const persistMove = async (
     item: TaskItem,
@@ -81,7 +204,52 @@ export default function TaskKanbanBoard({
   };
 
   const handleDragEnd = (result: DropResult) => {
+    setDropTarget(null);
+    setDraggedHeight(null);
+    justDraggedRef.current = true;
+    if (clearJustDraggedTimeoutRef.current) {
+      clearTimeout(clearJustDraggedTimeoutRef.current);
+    }
+    clearJustDraggedTimeoutRef.current = setTimeout(() => {
+      justDraggedRef.current = false;
+      clearJustDraggedTimeoutRef.current = null;
+    }, 300);
+
     if (!result.destination || !items) return;
+
+    if (result.source.droppableId === result.destination.droppableId) {
+      if (result.source.index === result.destination.index) return;
+
+      const columnId = result.source.droppableId;
+      const targetValue = columnId.split(":")[1];
+      const currentItems = orderColumnItems(
+        items.filter((item) =>
+          boardView === "status"
+            ? item.status === targetValue
+            : item.priority === targetValue,
+        ),
+        columnOrders[columnId] ?? [],
+      );
+      const nextItems = [...currentItems];
+      const [movedItem] = nextItems.splice(result.source.index, 1);
+      if (!movedItem) return;
+      nextItems.splice(result.destination.index, 0, movedItem);
+
+      const nextOrders = {
+        ...columnOrders,
+        [columnId]: nextItems.map((item) => `${item.kind}:${item._id}`),
+      };
+      setColumnOrders(nextOrders);
+      try {
+        localStorage.setItem(
+          TASK_BOARD_ORDER_STORAGE_KEY,
+          JSON.stringify(nextOrders),
+        );
+      } catch {
+        // Keep the new order for this session if storage is unavailable.
+      }
+      return;
+    }
 
     const item = items.find(
       (candidate) =>
@@ -108,24 +276,39 @@ export default function TaskKanbanBoard({
     }
   };
 
+  const handleDragStart = (start: DragStart) => {
+    const card = cardRefs.current.get(start.draggableId);
+    setDraggedHeight(card?.getBoundingClientRect().height ?? null);
+  };
+
+  const handleDragUpdate = (update: DragUpdate) => {
+    setDropTarget(
+      update.destination
+        ? {
+            droppableId: update.destination.droppableId,
+            index: update.destination.index,
+          }
+        : null,
+    );
+  };
+
   return (
     <section className="mb-8">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-xl font-semibold text-foreground">Task board</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Drag an item to update its {boardView}.
-          </p>
+          <h2 className="text-xl font-semibold text-foreground">
+            You're Task board
+          </h2>
         </div>
         <div
-          className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1"
+          className="inline-flex items-center gap-1 rounded-xl p-0.5 border border-border bg-muted"
           role="group"
           aria-label="Group task board by"
         >
           <Button
             type="button"
             size="sm"
-            variant={boardView === "status" ? "secondary" : "ghost"}
+            variant={boardView === "status" ? "default" : "ghost"}
             aria-pressed={boardView === "status"}
             onClick={() => setBoardView("status")}
           >
@@ -134,7 +317,7 @@ export default function TaskKanbanBoard({
           <Button
             type="button"
             size="sm"
-            variant={boardView === "priority" ? "secondary" : "ghost"}
+            variant={boardView === "priority" ? "default" : "ghost"}
             aria-pressed={boardView === "priority"}
             onClick={() => setBoardView("priority")}
           >
@@ -148,7 +331,7 @@ export default function TaskKanbanBoard({
           {BOARD_STATUSES.map((status) => (
             <div
               key={status.value}
-              className="min-h-40 rounded-lg border border-border bg-muted/10 p-3"
+              className="min-h-40 space-y-2 rounded-lg bg-muted/10"
             >
               <Skeleton className="mb-4 h-5 w-24" />
               <Skeleton className="h-20 w-full" />
@@ -156,7 +339,11 @@ export default function TaskKanbanBoard({
           ))}
         </div>
       ) : (
-        <DragDropContext onDragEnd={handleDragEnd}>
+        <DragDropContext
+          onDragStart={handleDragStart}
+          onDragUpdate={handleDragUpdate}
+          onDragEnd={handleDragEnd}
+        >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {(boardView === "status" ? BOARD_STATUSES : BOARD_PRIORITIES).map(
               (column) => {
@@ -165,6 +352,16 @@ export default function TaskKanbanBoard({
                     ? item.status === column.value
                     : item.priority === column.value,
                 );
+                const droppableId = `${boardView}:${column.value}`;
+                const orderedItems = orderColumnItems(
+                  columnItems,
+                  columnOrders[droppableId] ?? [],
+                );
+                const dropTargetIndex =
+                  dropTarget?.droppableId === droppableId
+                    ? Math.min(dropTarget.index, orderedItems.length)
+                    : null;
+                const showDropPlaceholder = dropTargetIndex !== null;
 
                 return (
                   <div key={column.value} className="min-w-0">
@@ -175,55 +372,81 @@ export default function TaskKanbanBoard({
                           className={cn("h-2 w-2 rounded-full", column.color)}
                         />
                         {column.label}
+                        <span className="text-xs text-muted-foreground">
+                          {columnItems.length}
+                        </span>
                       </h3>
-                      <span className="text-xs text-muted-foreground">
-                        {columnItems.length}
-                      </span>
                     </div>
-                    <Droppable droppableId={`${boardView}:${column.value}`}>
+                    <Droppable droppableId={droppableId}>
                       {(provided, snapshot) => (
                         <div
                           ref={provided.innerRef}
                           {...provided.droppableProps}
                           className={cn(
-                            "min-h-40 space-y-2 rounded-lg border border-border p-2 transition-colors",
+                            "min-h-40 space-y-2 rounded-lg transition-colors",
                             snapshot.isDraggingOver
                               ? "bg-accent/40"
                               : "bg-muted/10",
                           )}
                         >
-                          {columnItems.map((item, index) => (
-                            <Draggable
-                              key={`${item.kind}:${item._id}`}
-                              draggableId={`${item.kind}:${item._id}`}
-                              index={index}
-                            >
-                              {(draggable, dragSnapshot) => (
+                          {orderedItems.map((item, index) => (
+                            <Fragment key={`${item.kind}:${item._id}`}>
+                              {dropTargetIndex === index && (
                                 <div
-                                  ref={draggable.innerRef}
-                                  {...draggable.draggableProps}
-                                  className={cn(
-                                    "flex items-start gap-1 rounded-lg transition-shadow",
-                                    dragSnapshot.isDragging &&
-                                      "z-10 shadow-lg ring-1 ring-primary/40",
-                                  )}
-                                >
-                                  <span
+                                  aria-hidden
+                                  className="app-radius-md w-full shrink-0 border border-dashed border-muted-foreground/50 bg-muted"
+                                  style={{ height: draggedHeight ?? 96 }}
+                                />
+                              )}
+                              <Draggable
+                                draggableId={`${item.kind}:${item._id}`}
+                                index={index}
+                              >
+                                {(draggable, dragSnapshot) => (
+                                  <div
+                                    ref={(element) => {
+                                      draggable.innerRef(element);
+                                      if (element) {
+                                        cardRefs.current.set(
+                                          `${item.kind}:${item._id}`,
+                                          element,
+                                        );
+                                      } else {
+                                        cardRefs.current.delete(
+                                          `${item.kind}:${item._id}`,
+                                        );
+                                      }
+                                    }}
+                                    {...draggable.draggableProps}
                                     {...draggable.dragHandleProps}
                                     aria-label={`Drag ${item.title || "item"}`}
-                                    className="mt-3 shrink-0 cursor-grab rounded p-1 text-muted-foreground hover:bg-accent active:cursor-grabbing"
+                                    onClickCapture={(event) => {
+                                      if (justDraggedRef.current) {
+                                        event.preventDefault();
+                                        event.stopPropagation();
+                                      }
+                                    }}
+                                    className={cn(
+                                      "rounded-lg transition-shadow cursor-grab active:cursor-grabbing",
+                                      dragSnapshot.isDragging &&
+                                        "z-10 shadow-lg ring-1 ring-primary/40",
+                                    )}
                                   >
-                                    <GripVertical className="h-4 w-4" />
-                                  </span>
-                                  <div className="min-w-0 flex-1">
                                     {renderItem(item)}
                                   </div>
-                                </div>
-                              )}
-                            </Draggable>
+                                )}
+                              </Draggable>
+                            </Fragment>
                           ))}
+                          {dropTargetIndex === orderedItems.length && (
+                            <div
+                              aria-hidden
+                              className="app-radius-md w-full shrink-0 border border-dashed border-muted-foreground/50 bg-muted"
+                              style={{ height: draggedHeight ?? 96 }}
+                            />
+                          )}
                           {provided.placeholder}
-                          {columnItems.length === 0 && (
+                          {columnItems.length === 0 && !showDropPlaceholder && (
                             <p className="px-2 py-4 text-center text-xs text-muted-foreground">
                               Drop items here
                             </p>
@@ -238,7 +461,7 @@ export default function TaskKanbanBoard({
           </div>
           {items?.length === 0 && (
             <p className="mt-3 text-sm text-muted-foreground">
-              Items appear here once they have both a priority and a status.
+              Items appear here once they have a status or priority.
             </p>
           )}
         </DragDropContext>
