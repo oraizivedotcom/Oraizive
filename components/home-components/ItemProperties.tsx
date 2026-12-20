@@ -90,20 +90,70 @@ function useOptimisticProperties({
   };
 }
 
-const statuses: Array<{ value: ItemStatus; label: string; Icon: any }> = [
-  { value: "backlog", label: "Backlog", Icon: CircleOff },
-  { value: "planned", label: "Planned", Icon: Circle },
-  { value: "in_progress", label: "In progress", Icon: CircleDot },
-  { value: "completed", label: "Completed", Icon: Check },
-  { value: "canceled", label: "Canceled", Icon: XCircle },
+const statuses: Array<{
+  value: ItemStatus;
+  label: string;
+  color: string;
+  Icon: any;
+}> = [
+  {
+    value: "backlog",
+    label: "Backlog",
+    color: "text-muted-foreground/50",
+    Icon: CircleOff,
+  },
+  {
+    value: "planned",
+    label: "Planned",
+    color: "text-muted-foreground",
+    Icon: Circle,
+  },
+  {
+    value: "in_progress",
+    label: "In progress",
+    color: "text-primary",
+    Icon: CircleDot,
+  },
+  {
+    value: "completed",
+    label: "Completed",
+    color: "text-primary/70",
+    Icon: Check,
+  },
+  {
+    value: "canceled",
+    label: "Canceled",
+    color: "text-muted-foreground/50",
+    Icon: XCircle,
+  },
 ];
 
-const priorities: Array<{ value: ItemPriority; label: string; Icon: any }> = [
-  { value: "no_priority", label: "No priority", Icon: Equal },
-  { value: "urgent", label: "Urgent", Icon: Flag },
-  { value: "high", label: "High", Icon: Signal },
-  { value: "medium", label: "Medium", Icon: Signal },
-  { value: "low", label: "Low", Icon: Signal },
+const priorities: Array<{
+  value: ItemPriority;
+  label: string;
+  color: string;
+  Icon: any;
+}> = [
+  {
+    value: "no_priority",
+    label: "No priority",
+    color: "text-muted-foreground/50",
+    Icon: Equal,
+  },
+  {
+    value: "urgent",
+    label: "Urgent",
+    color: "text-destructive",
+    Icon: Flag,
+  },
+  { value: "high", label: "High", color: "text-primary", Icon: Signal },
+  { value: "medium", label: "Medium", color: "text-primary/70", Icon: Signal },
+  {
+    value: "low",
+    label: "Low",
+    color: "text-muted-foreground",
+    Icon: Signal,
+  },
 ];
 
 const statusFor = (value?: string) =>
@@ -219,18 +269,18 @@ export function ItemPropertiesMenu({
         <DropdownMenuSubTrigger className="flex h-8 w-full items-center gap-2 px-2 text-sm text-foreground">
           <currentStatus.Icon
             size={14}
-            className="shrink-0 text-muted-foreground"
+            className={cn("shrink-0", currentStatus.color)}
           />
           <span className="min-w-0 truncate">State: {currentStatus.label}</span>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="w-44">
-          {statuses.map(({ value, label, Icon }) => (
+          {statuses.map(({ value, label, color, Icon }) => (
             <DropdownMenuItem
               key={value}
               onClick={() => optimistic.onChange({ status: value })}
               className="gap-2"
             >
-              <Icon size={14} className="text-muted-foreground" />
+              <Icon size={14} className={color} />
               {label}
               {currentStatus.value === value ? (
                 <Check className="ml-auto h-3.5 w-3.5" />
@@ -243,20 +293,20 @@ export function ItemPropertiesMenu({
         <DropdownMenuSubTrigger className="flex h-8 w-full items-center gap-2 px-2 text-sm text-foreground">
           <currentPriority.Icon
             size={14}
-            className="shrink-0 text-muted-foreground"
+            className={cn("shrink-0", currentPriority.color)}
           />
           <span className="min-w-0 truncate">
             Priority: {currentPriority.label}
           </span>
         </DropdownMenuSubTrigger>
         <DropdownMenuSubContent className="w-44">
-          {priorities.map(({ value, label, Icon }) => (
+          {priorities.map(({ value, label, color, Icon }) => (
             <DropdownMenuItem
               key={value}
               onClick={() => optimistic.onChange({ priority: value })}
               className="gap-2"
             >
-              <Icon size={14} className="text-muted-foreground" />
+              <Icon size={14} className={color} />
               {label}
               {currentPriority.value === value ? (
                 <Check className="ml-auto h-3.5 w-3.5" />
@@ -293,7 +343,7 @@ export function ItemPropertiesBadges({
           key="status"
           className="inline-flex items-center gap-1 app-radius-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
         >
-          <Icon size={10} className="shrink-0" />
+          <Icon size={10} className={cn("shrink-0", s.color)} />
           <span className="truncate">{s.label}</span>
         </span>,
       );
@@ -309,7 +359,7 @@ export function ItemPropertiesBadges({
           key="priority"
           className="inline-flex items-center gap-1 app-radius-md bg-muted px-1.5 py-0.5 text-xs text-muted-foreground"
         >
-          <Icon size={10} className="shrink-0" />
+          <Icon size={10} className={cn("shrink-0", p.color)} />
           <span className="truncate">{p.label}</span>
         </span>,
       );
@@ -363,12 +413,12 @@ export function ItemPropertiesHoverControls({
             variant="outline"
             className="h-7 shrink-0 gap-1 whitespace-nowrap border-border bg-background px-2 text-xs"
           >
-            <currentStatus.Icon size={13} />
+            <currentStatus.Icon size={13} className={currentStatus.color} />
             {currentStatus.label}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-44 space-y-1 p-1">
-          {statuses.map(({ value, label, Icon }) => (
+          {statuses.map(({ value, label, color, Icon }) => (
             <Button
               key={value}
               variant="ghost"
@@ -378,7 +428,7 @@ export function ItemPropertiesHoverControls({
                 setStateOpen(false);
               }}
             >
-              <Icon size={14} />
+              <Icon size={14} className={color} />
               {label}
             </Button>
           ))}
@@ -390,12 +440,15 @@ export function ItemPropertiesHoverControls({
             variant="outline"
             className="h-7 shrink-0 gap-1 whitespace-nowrap border-border bg-background px-2 text-xs"
           >
-            <currentPriority.Icon size={13} />
+            <currentPriority.Icon
+              size={13}
+              className={currentPriority.color}
+            />
             {currentPriority.label}
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" className="w-44 space-y-1 p-1">
-          {priorities.map(({ value, label, Icon }) => (
+          {priorities.map(({ value, label, color, Icon }) => (
             <Button
               key={value}
               variant="ghost"
@@ -405,7 +458,7 @@ export function ItemPropertiesHoverControls({
                 setPriorityOpen(false);
               }}
             >
-              <Icon size={14} />
+              <Icon size={14} className={color} />
               {label}
             </Button>
           ))}

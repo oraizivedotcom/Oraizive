@@ -51,6 +51,36 @@ function NoteCardSkeleton() {
   );
 }
 
+function TaskBoardSkeleton() {
+  return (
+    <section className="mb-8">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-semibold text-foreground">Task board</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Drag an item to update its status.
+          </p>
+        </div>
+        <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-card p-1">
+          <Skeleton className="h-8 w-16" />
+          <Skeleton className="h-8 w-20" />
+        </div>
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[1, 2, 3, 4].map((column) => (
+          <div
+            key={column}
+            className="min-h-40 space-y-2 rounded-lg bg-muted/10"
+          >
+            <Skeleton className="mb-4 h-5 w-24" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function SliderRow({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative w-full h-[250px] group">
@@ -93,11 +123,9 @@ export default function Loading() {
       </div>
 
       {/* Recent documents slider */}
-      <div className="mb-8">
+      <div className="mb-24">
         <div className="mb-4">
-          <h2 className="text-foreground text-xl font-semibold">
-            Recent Documents
-          </h2>
+          <h2 className="text-foreground text-xl font-semibold">Recent</h2>
         </div>
         <SliderRow>
           {[1, 2, 3].map((i) => (
@@ -105,6 +133,8 @@ export default function Loading() {
           ))}
         </SliderRow>
       </div>
+
+      <TaskBoardSkeleton />
     </MaxWContainer>
   );
 }

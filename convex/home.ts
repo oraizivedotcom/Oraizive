@@ -86,7 +86,7 @@ export const getTaskItems = query({
           (item) =>
             ITEM_STATUSES.some(
               (status) => status !== "backlog" && status === item.status,
-            ) &&
+            ) ||
             ITEM_PRIORITIES.some(
               (priority) =>
                 priority !== "no_priority" && priority === item.priority,

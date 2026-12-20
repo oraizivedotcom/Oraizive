@@ -14,6 +14,7 @@ import {
   isSocialLinkPlatform,
 } from "@/components/FolderPreviewComponents";
 import { ItemPropertiesBadges } from "@/components/home-components/ItemProperties";
+import { cn } from "@/lib/utils";
 
 export type FolderItemCardItem = {
   _id: string;
@@ -63,12 +64,16 @@ export function FolderItemGridCardContent({
   title,
   subtitle,
   action,
+  compact = false,
+  showStatusAndPriority = true,
   renderText = (text) => text,
 }: {
   item: FolderItemCardItem;
   title: string;
   subtitle?: string;
   action?: React.ReactNode;
+  compact?: boolean;
+  showStatusAndPriority?: boolean;
   renderText?: (text: string) => React.ReactNode;
 }) {
   const link =
@@ -121,20 +126,61 @@ export function FolderItemGridCardContent({
           ) : (
             <div className="flex min-w-0 items-start gap-3">
               {item.kind === "whiteboard" ? (
-                <PenTool className="mt-3 h-6 w-6 shrink-0 text-muted-foreground" />
+                <PenTool
+                  className={cn(
+                    "shrink-0 text-muted-foreground",
+                    compact ? "mt-0.5 h-4 w-4" : "mt-3 h-6 w-6",
+                  )}
+                />
               ) : item.kind === "pdf" ? (
-                <FileText className="mt-3 h-6 w-6 shrink-0 text-muted-foreground" />
+                <FileText
+                  className={cn(
+                    "shrink-0 text-muted-foreground",
+                    compact ? "mt-0.5 h-4 w-4" : "mt-3 h-6 w-6",
+                  )}
+                />
               ) : item.kind !== "link" ? (
                 isEmptyDocument ? (
-                  <EmptyFileIcon className="mt-3 h-6 w-6 shrink-0 text-muted-foreground" />
+                  <EmptyFileIcon
+                    className={cn(
+                      "shrink-0 text-muted-foreground",
+                      compact ? "mt-0.5 h-4 w-4" : "mt-3 h-6 w-6",
+                    )}
+                  />
                 ) : (
-                  <FileText className="mt-3 h-6 w-6 shrink-0 text-muted-foreground" />
+                  <FileText
+                    className={cn(
+                      "shrink-0 text-muted-foreground",
+                      compact ? "mt-0.5 h-4 w-4" : "mt-3 h-6 w-6",
+                    )}
+                  />
                 )
               ) : null}
-              <CardTitle className="max-w-full break-words text-lg font-semibold leading-[1.4rem] text-foreground [overflow-wrap:anywhere]">
-                {renderText(title)}
+              <CardTitle
+                className={cn(
+                  "font-semibold text-foreground",
+                  compact
+                    ? "min-w-0 text-base leading-5"
+                    : "max-w-full break-words text-lg leading-[1.4rem] [overflow-wrap:anywhere]",
+                )}
+              >
+                <span
+                  title={
+                    compact
+                      ? `${title}${subtitle ? `\n${subtitle}` : ""}`
+                      : undefined
+                  }
+                  className={cn(compact && "block truncate whitespace-nowrap")}
+                >
+                  {renderText(title)}
+                </span>
                 {item.kind !== "link" && (
-                  <span className="mt-1.5 block text-xs text-muted-foreground">
+                  <span
+                    className={cn(
+                      "block text-xs text-muted-foreground",
+                      compact ? "mt-1 text-[10px] leading-4" : "mt-1.5",
+                    )}
+                  >
                     Created {formatLongDate(item.createdAt)} · Last updated{" "}
                     {formatLongDate(item.updatedAt)}
                   </span>
@@ -180,11 +226,12 @@ export function FolderItemGridCardContent({
               {renderText(subtitle || "")}
             </p>
             {item.kind !== "link" &&
-              (item.status || item.priority || item.deadline) && (
+              ((showStatusAndPriority && (item.status || item.priority)) ||
+                item.deadline) && (
                 <div className="mt-2">
                   <ItemPropertiesBadges
-                    status={item.status}
-                    priority={item.priority}
+                    status={showStatusAndPriority ? item.status : undefined}
+                    priority={showStatusAndPriority ? item.priority : undefined}
                     deadline={item.deadline}
                   />
                 </div>
