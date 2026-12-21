@@ -336,7 +336,7 @@ function ToggleActionComponent({ node, updateAttributes }: NodeViewProps) {
               <button
                 type="button"
                 style={contrastStyle}
-                className="min-w-0 truncate text-left text-sm cursor-text font-medium text--foreground"
+                className="noScale min-w-0 truncate text-left text-sm cursor-text font-medium text--foreground"
                 onDoubleClick={handleDoubleClick}
                 aria-label="Double click to rename"
                 {...titleTooltip.triggerProps}
