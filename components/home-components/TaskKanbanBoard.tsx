@@ -23,6 +23,7 @@ type TaskItem = TaskItems[number];
 type BoardView = "status" | "priority";
 const TASK_BOARD_VIEW_STORAGE_KEY = "oraizive_task_board_view";
 const TASK_BOARD_ORDER_STORAGE_KEY = "oraizive_task_board_column_order";
+const TASK_BOARD_VIEW_STORAGE_KEY = "oraizive_task_board_view";
 
 function orderColumnItems<T extends { _id: string; kind: string }>(
   items: T[],
@@ -103,6 +104,17 @@ export default function TaskKanbanBoard({
 
   useEffect(() => {
     try {
+      const savedView = localStorage.getItem(TASK_BOARD_VIEW_STORAGE_KEY);
+      if (savedView === "status" || savedView === "priority") {
+        setBoardView(savedView);
+      }
+    } catch (error) {
+      console.error("Failed to load task board view:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    try {
       const savedOrders = localStorage.getItem(TASK_BOARD_ORDER_STORAGE_KEY);
       if (!savedOrders) return;
 
@@ -125,6 +137,16 @@ export default function TaskKanbanBoard({
       setColumnOrders({});
     }
   }, []);
+
+  const selectBoardView = (view: BoardView) => {
+    setBoardView(view);
+    try {
+      localStorage.setItem(TASK_BOARD_VIEW_STORAGE_KEY, view);
+    } catch (error) {
+      console.error("Failed to save task board view:", error);
+    }
+  };
+
   const updateNote = useMutation(api.documents.updateNote).withOptimisticUpdate(
     (local, args) => {
       const taskItems = local.getQuery(api.home.getTaskItems, {});
