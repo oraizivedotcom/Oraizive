@@ -21,7 +21,6 @@ import { cn } from "@/lib/utils";
 type TaskItems = FunctionReturnType<typeof api.home.getTaskItems>["items"];
 type TaskItem = TaskItems[number];
 type BoardView = "status" | "priority";
-const TASK_BOARD_VIEW_STORAGE_KEY = "oraizive_task_board_view";
 const TASK_BOARD_ORDER_STORAGE_KEY = "oraizive_task_board_column_order";
 const TASK_BOARD_VIEW_STORAGE_KEY = "oraizive_task_board_view";
 
@@ -77,16 +76,6 @@ export default function TaskKanbanBoard({
   renderItem: (item: TaskItem) => ReactNode;
 }) {
   const [boardView, setBoardView] = useState<BoardView>("status");
-  useEffect(() => {
-    try {
-      const savedView = localStorage.getItem(TASK_BOARD_VIEW_STORAGE_KEY);
-      if (savedView === "status" || savedView === "priority") {
-        setBoardView(savedView);
-      }
-    } catch {
-      // Keep the default view if storage is unavailable.
-    }
-  }, []);
   const { toast } = useToast();
   const justDraggedRef = useRef(false);
   const clearJustDraggedTimeoutRef = useRef<ReturnType<
@@ -101,6 +90,18 @@ export default function TaskKanbanBoard({
   const [columnOrders, setColumnOrders] = useState<Record<string, string[]>>(
     {},
   );
+  const hasStatusItems = (items ?? []).some((item) =>
+    BOARD_STATUSES.some((status) => status.value === item.status),
+  );
+  const hasPriorityItems = (items ?? []).some((item) =>
+    BOARD_PRIORITIES.some((priority) => priority.value === item.priority),
+  );
+  const activeBoardView: BoardView =
+    hasStatusItems && !hasPriorityItems
+      ? "status"
+      : hasPriorityItems && !hasStatusItems
+        ? "priority"
+        : boardView;
 
   useEffect(() => {
     try {
@@ -236,15 +237,6 @@ export default function TaskKanbanBoard({
     }
   };
 
-  const selectBoardView = (view: BoardView) => {
-    setBoardView(view);
-    try {
-      localStorage.setItem(TASK_BOARD_VIEW_STORAGE_KEY, view);
-    } catch {
-      // Keep the selection for this session if storage is unavailable.
-    }
-  };
-
   const handleDragEnd = (result: DropResult) => {
     setDropTarget(null);
     setDraggedHeight(null);
@@ -266,7 +258,7 @@ export default function TaskKanbanBoard({
       const targetValue = columnId.split(":")[1];
       const currentItems = orderColumnItems(
         items.filter((item) =>
-          boardView === "status"
+          activeBoardView === "status"
             ? item.status === targetValue
             : item.priority === targetValue,
         ),
@@ -300,7 +292,7 @@ export default function TaskKanbanBoard({
     if (!item) return;
 
     const targetValue = result.destination.droppableId.split(":")[1];
-    if (boardView === "status") {
+    if (activeBoardView === "status") {
       const target = BOARD_STATUSES.find(
         (status) => status.value === targetValue,
       );
@@ -334,38 +326,46 @@ export default function TaskKanbanBoard({
     );
   };
 
+  if (!loading && !hasStatusItems && !hasPriorityItems) return null;
+
   return (
     <section className="mb-8">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-xl font-semibold text-foreground">
-            You're Task board
+            {loading || (hasStatusItems && hasPriorityItems)
+              ? "You're Task board"
+              : activeBoardView === "priority"
+                ? "You're Priority board"
+                : "You're Status board"}
           </h2>
         </div>
-        <div
-          className="inline-flex items-center gap-1 rounded-xl p-0.5 border border-border bg-muted"
-          role="group"
-          aria-label="Group task board by"
-        >
-          <Button
-            type="button"
-            size="sm"
-            variant={boardView === "status" ? "default" : "ghost"}
-            aria-pressed={boardView === "status"}
-            onClick={() => selectBoardView("status")}
+        {!loading && hasStatusItems && hasPriorityItems && (
+          <div
+            className="inline-flex items-center gap-1 rounded-xl p-0.5 border border-border bg-muted"
+            role="group"
+            aria-label="Group task board by"
           >
-            Status
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={boardView === "priority" ? "default" : "ghost"}
-            aria-pressed={boardView === "priority"}
-            onClick={() => selectBoardView("priority")}
-          >
-            Priority
-          </Button>
-        </div>
+            <Button
+              type="button"
+              size="sm"
+              variant={activeBoardView === "status" ? "default" : "ghost"}
+              aria-pressed={activeBoardView === "status"}
+              onClick={() => selectBoardView("status")}
+            >
+              Status
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={activeBoardView === "priority" ? "default" : "ghost"}
+              aria-pressed={activeBoardView === "priority"}
+              onClick={() => selectBoardView("priority")}
+            >
+              Priority
+            </Button>
+          </div>
+        )}
       </div>
 
       {loading ? (
@@ -387,14 +387,17 @@ export default function TaskKanbanBoard({
           onDragEnd={handleDragEnd}
         >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {(boardView === "status" ? BOARD_STATUSES : BOARD_PRIORITIES).map(
+            {(activeBoardView === "status"
+              ? BOARD_STATUSES
+              : BOARD_PRIORITIES
+            ).map(
               (column) => {
                 const columnItems = (items ?? []).filter((item) =>
-                  boardView === "status"
+                  activeBoardView === "status"
                     ? item.status === column.value
                     : item.priority === column.value,
                 );
-                const droppableId = `${boardView}:${column.value}`;
+                const droppableId = `${activeBoardView}:${column.value}`;
                 const orderedItems = orderColumnItems(
                   columnItems,
                   columnOrders[droppableId] ?? [],
@@ -501,11 +504,6 @@ export default function TaskKanbanBoard({
               },
             )}
           </div>
-          {items?.length === 0 && (
-            <p className="mt-3 text-sm text-muted-foreground">
-              Items appear here once they have a status or priority.
-            </p>
-          )}
         </DragDropContext>
       )}
     </section>
