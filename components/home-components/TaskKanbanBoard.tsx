@@ -21,6 +21,7 @@ import { cn } from "@/lib/utils";
 type TaskItems = FunctionReturnType<typeof api.home.getTaskItems>["items"];
 type TaskItem = TaskItems[number];
 type BoardView = "status" | "priority";
+const TASK_BOARD_VIEW_STORAGE_KEY = "oraizive_task_board_view";
 const TASK_BOARD_ORDER_STORAGE_KEY = "oraizive_task_board_column_order";
 
 function orderColumnItems<T extends { _id: string; kind: string }>(
@@ -75,6 +76,16 @@ export default function TaskKanbanBoard({
   renderItem: (item: TaskItem) => ReactNode;
 }) {
   const [boardView, setBoardView] = useState<BoardView>("status");
+  useEffect(() => {
+    try {
+      const savedView = localStorage.getItem(TASK_BOARD_VIEW_STORAGE_KEY);
+      if (savedView === "status" || savedView === "priority") {
+        setBoardView(savedView);
+      }
+    } catch {
+      // Keep the default view if storage is unavailable.
+    }
+  }, []);
   const { toast } = useToast();
   const justDraggedRef = useRef(false);
   const clearJustDraggedTimeoutRef = useRef<ReturnType<
@@ -203,6 +214,15 @@ export default function TaskKanbanBoard({
     }
   };
 
+  const selectBoardView = (view: BoardView) => {
+    setBoardView(view);
+    try {
+      localStorage.setItem(TASK_BOARD_VIEW_STORAGE_KEY, view);
+    } catch {
+      // Keep the selection for this session if storage is unavailable.
+    }
+  };
+
   const handleDragEnd = (result: DropResult) => {
     setDropTarget(null);
     setDraggedHeight(null);
@@ -310,7 +330,7 @@ export default function TaskKanbanBoard({
             size="sm"
             variant={boardView === "status" ? "default" : "ghost"}
             aria-pressed={boardView === "status"}
-            onClick={() => setBoardView("status")}
+            onClick={() => selectBoardView("status")}
           >
             Status
           </Button>
@@ -319,7 +339,7 @@ export default function TaskKanbanBoard({
             size="sm"
             variant={boardView === "priority" ? "default" : "ghost"}
             aria-pressed={boardView === "priority"}
-            onClick={() => setBoardView("priority")}
+            onClick={() => selectBoardView("priority")}
           >
             Priority
           </Button>
