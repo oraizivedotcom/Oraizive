@@ -1,6 +1,7 @@
 "use client";
 import { ThemeProvider } from "next-themes";
 import type { ThemeProviderProps } from "next-themes";
+import { PwaRegister } from "@/components/PwaRegister";
 
 // Filter out the React 19 false-positive warning for next-themes' inline script
 if (typeof window !== "undefined" && process.env.NODE_ENV === "development") {
@@ -28,6 +29,7 @@ export function Providers({ children, ...props }: ThemeProviderProps) {
       storageKey="oraizive-theme"
       {...props}
     >
+      <PwaRegister />
       {children}
     </ThemeProvider>
   );
