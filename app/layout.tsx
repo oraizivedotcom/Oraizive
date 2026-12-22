@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Lato } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { parseHost } from "@/lib/domains";
+import { PwaRegister } from "@/components/PwaRegister";
 import { ConvexAuthNextjsServerProvider } from "@convex-dev/auth/nextjs/server";
 import ConvexClientProvider from "@/components/ConvexClientProvider";
 import { Toaster } from "@/components/ui/toaster";
@@ -35,11 +38,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const headersList = await headers();
+  const isAppHost = parseHost(headersList.get("host")).type === "app";
+
   const structuredData = generateStructuredData({
     type: "SoftwareApplication",
   });
@@ -48,6 +54,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head>
         <meta name="darkreader-lock" content="darkreader-lock" />
+        {isAppHost && <link rel="manifest" href="/api/manifest" />}
         <link rel="preconnect" href="https://res.cloudinary.com" />
         <link
           rel="preload"
@@ -74,6 +81,7 @@ export default function RootLayout({
         <Toaster />
         <TooltipProvider skipDelayDuration={0}>
           <Providers>
+            {isAppHost && <PwaRegister />}
             <ConvexAuthNextjsServerProvider>
               <ConvexClientProvider>
                 <ConvexQueryCacheProvider
