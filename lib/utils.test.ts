@@ -29,8 +29,8 @@ describe("cn", () => {
 describe("name and email formatting", () => {
   it("truncates workspace names for the places they appear", () => {
     expect(formatWorkspaceName("a".repeat(51))).toBe(`${"a".repeat(50)}...`);
-    expect(formatWorkspaceNameForCreateSideBarBtn("a".repeat(21))).toBe(
-      `${"a".repeat(20)}...`,
+    expect(formatWorkspaceNameForCreateSideBarBtn("a".repeat(19))).toBe(
+      `${"a".repeat(18)}...`,
     );
   });
 
