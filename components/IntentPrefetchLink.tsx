@@ -12,6 +12,8 @@ type Props = Omit<ComponentProps<typeof Link>, "prefetch" | "href"> & {
   prefetchNoteId?: string;
 };
 
+const INTENT_PREFETCH_DEDUPE_MS = 1_000;
+
 const IntentPrefetchLink = forwardRef<HTMLAnchorElement, Props>(
   function IntentPrefetchLink(
     {
@@ -29,12 +31,16 @@ const IntentPrefetchLink = forwardRef<HTMLAnchorElement, Props>(
   ) {
     const router = useRouter();
     const convex = useConvex();
-    const didPrefetch = useRef(false);
+    const lastIntentPrefetchAt = useRef(0);
 
     const prefetchOnce = useCallback(() => {
-      if (didPrefetch.current) return;
-      didPrefetch.current = true;
-      router.prefetch(href);
+      const now = Date.now();
+      if (now - lastIntentPrefetchAt.current < INTENT_PREFETCH_DEDUPE_MS) {
+        return;
+      }
+
+      lastIntentPrefetchAt.current = now;
+      router.prefetch(href, { kind: "full" });
       if (prefetchNoteId) {
         void prefetchNote(convex, prefetchNoteId).catch(() => undefined);
       }

@@ -24,4 +24,27 @@ describe("note prefetch cache", () => {
     await prefetchNote(convex, noteId);
     expect(query).toHaveBeenCalledTimes(1);
   });
+
+  it("fetches a note again after its prefetch cache entry expires", async () => {
+    vi.useFakeTimers();
+    const noteId = `prefetch-expiry-test-${crypto.randomUUID()}`;
+    const firstNote = { _id: noteId } as unknown as PrefetchedNote;
+    const refreshedNote = { _id: noteId } as unknown as PrefetchedNote;
+    const query = vi
+      .fn()
+      .mockResolvedValueOnce(firstNote)
+      .mockResolvedValueOnce(refreshedNote);
+    const convex = { query } as unknown as ConvexReactClient;
+
+    try {
+      await prefetchNote(convex, noteId);
+      await vi.advanceTimersByTimeAsync(5 * 60_000);
+      await prefetchNote(convex, noteId);
+
+      expect(query).toHaveBeenCalledTimes(2);
+      expect(getPrefetchedNote(noteId)).toBe(refreshedNote);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
