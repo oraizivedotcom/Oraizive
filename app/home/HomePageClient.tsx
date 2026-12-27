@@ -12,6 +12,7 @@ import {
   FolderPlus,
 } from "lucide-react";
 import { useEffect, useState, useRef, useCallback } from "react";
+import dynamic from "next/dynamic";
 import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { api } from "@/convex/_generated/api";
@@ -51,8 +52,15 @@ import {
   type FolderItemCardItem,
 } from "@/components/home-components/FolderItemGridCard";
 import { useDashboardPath } from "@/components/home-components/DashboardRouteContext";
-import TaskKanbanBoard from "@/components/home-components/TaskKanbanBoard";
 type TaskItems = FunctionReturnType<typeof api.home.getTaskItems>;
+
+const TaskKanbanBoard = dynamic(
+  () => import("@/components/home-components/TaskKanbanBoard"),
+  {
+    ssr: false,
+    loading: () => <TaskBoardSkeleton />,
+  },
+);
 
 const homeMemoryCache: {
   viewer?: any;
@@ -67,10 +75,24 @@ const workspaceNameSchema = z
   .max(30, "Name must be 30 characters or less");
 
 export default function HomePageClient() {
+  const [showDeferredContent, setShowDeferredContent] = useState(false);
   const viewerQuery = useQuery(api.users.viewer, {});
   const recentWorkspacesQuery = useQuery(api.folders.getRecentFolders, {});
-  const recentItemsQuery = useQuery(api.home.getRecentItems, {});
-  const taskItemsQuery = useQuery(api.home.getTaskItems, {});
+  const recentItemsQuery = useQuery(
+    api.home.getRecentItems,
+    showDeferredContent ? {} : "skip",
+  );
+  const taskItemsQuery = useQuery(
+    api.home.getTaskItems,
+    showDeferredContent ? {} : "skip",
+  );
+
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setShowDeferredContent(true);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, []);
 
   useEffect(() => {
     if (viewerQuery !== undefined) homeMemoryCache.viewer = viewerQuery;
@@ -91,8 +113,12 @@ export default function HomePageClient() {
   const viewer = viewerQuery ?? homeMemoryCache.viewer;
   const recentWorkspaces =
     recentWorkspacesQuery ?? homeMemoryCache.recentWorkspaces;
-  const recentItems = recentItemsQuery ?? homeMemoryCache.recentItems;
-  const taskItems = taskItemsQuery ?? homeMemoryCache.taskItems;
+  const recentItems = showDeferredContent
+    ? (recentItemsQuery ?? homeMemoryCache.recentItems)
+    : undefined;
+  const taskItems = showDeferredContent
+    ? (taskItemsQuery ?? homeMemoryCache.taskItems)
+    : undefined;
 
   const createFolder = useMutation(
     api.folders.createFolder,
@@ -214,7 +240,8 @@ export default function HomePageClient() {
         )}
       </div>
 
-      {(recentItems === undefined || recentItems.length > 0) && (
+      {showDeferredContent &&
+        (recentItems === undefined || recentItems.length > 0) && (
         <div className="mb-24">
           <div className="mb-4">
             <h2 className="text-foreground text-xl font-semibold">Recent</h2>
@@ -233,11 +260,15 @@ export default function HomePageClient() {
         </div>
       )}
 
-      <TaskKanbanBoard
-        items={taskItems?.items}
-        loading={taskItems === undefined}
-        renderItem={(item) => <RecentItemCard item={item} compact />}
-      />
+      {showDeferredContent ? (
+        <TaskKanbanBoard
+          items={taskItems?.items}
+          loading={taskItems === undefined}
+          renderItem={(item) => <RecentItemCard item={item} compact />}
+        />
+      ) : (
+        <TaskBoardSkeleton />
+      )}
     </MaxWContainer>
   );
 }
@@ -309,6 +340,25 @@ function RecentItemCardSkeleton() {
         <Skeleton className="h-3 w-4/6" />
       </CardContent>
     </Card>
+  );
+}
+
+function TaskBoardSkeleton() {
+  return (
+    <section className="mb-8" aria-label="Loading task board">
+      <div className="mb-4 space-y-2">
+        <Skeleton className="h-6 w-28" />
+        <Skeleton className="h-4 w-64" />
+      </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {[1, 2, 3, 4].map((column) => (
+          <div key={column} className="min-h-40 space-y-2 rounded-lg bg-muted/10">
+            <Skeleton className="h-5 w-24" />
+            <Skeleton className="h-20 w-full" />
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

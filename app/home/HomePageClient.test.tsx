@@ -8,6 +8,10 @@ globalThis.ResizeObserver = class ResizeObserver {
   disconnect() {}
 };
 
+globalThis.requestAnimationFrame = (callback) =>
+  setTimeout(() => callback(performance.now()), 0) as unknown as number;
+globalThis.cancelAnimationFrame = (frame) => clearTimeout(frame);
+
 const mockUseQuery = vi.fn();
 const mockCreateFolder = vi.fn();
 
@@ -87,20 +91,20 @@ describe("HomePageClient", () => {
     vi.clearAllMocks();
   });
 
-  it("renders loading skeletons when queries are undefined", () => {
+  it("renders loading skeletons when queries are undefined", async () => {
     mockUseQuery.mockReturnValue(undefined);
 
     render(<HomePageClient />);
 
     expect(screen.getByText("Your Folders")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /new folder/i })).toBeDisabled();
-    expect(screen.getByTestId("task-kanban-board")).toHaveAttribute(
+    expect(await screen.findByTestId("task-kanban-board")).toHaveAttribute(
       "data-loading",
       "true",
     );
   });
 
-  it("renders empty state when there are no folders", () => {
+  it("renders empty state when there are no folders", async () => {
     mockUseQuery.mockImplementation((queryName: string) => {
       if (queryName === "users:viewer") return { name: "Alex Mercer" };
       if (queryName === "folders:getRecentFolders") return [];
@@ -111,12 +115,12 @@ describe("HomePageClient", () => {
 
     render(<HomePageClient />);
 
-    expect(screen.getByText(/Hello, Alex M\./i)).toBeInTheDocument();
+    expect(await screen.findByText(/Hello, Alex M\./i)).toBeInTheDocument();
     expect(screen.getByTestId("folder-not-found")).toBeInTheDocument();
     expect(screen.queryByText("Recent")).not.toBeInTheDocument();
   });
 
-  it("renders workspaces, recent items, and task board when data is loaded", () => {
+  it("renders workspaces, recent items, and task board when data is loaded", async () => {
     mockUseQuery.mockImplementation((queryName: string) => {
       if (queryName === "users:viewer") return { name: "Alex Mercer" };
       if (queryName === "folders:getRecentFolders") {
@@ -162,9 +166,9 @@ describe("HomePageClient", () => {
     render(<HomePageClient />);
 
     expect(screen.getByText("Work Projects")).toBeInTheDocument();
-    expect(screen.getByText("Recent")).toBeInTheDocument();
-    expect(screen.getByText("Sprint Notes")).toBeInTheDocument();
-    expect(screen.getByTestId("task-kanban-board")).toHaveTextContent(
+    expect(await screen.findByText("Recent")).toBeInTheDocument();
+    expect(await screen.findByText("Sprint Notes")).toBeInTheDocument();
+    expect(await screen.findByTestId("task-kanban-board")).toHaveTextContent(
       "Tasks: 1",
     );
   });
