@@ -1,5 +1,3 @@
-import HomePageClient from "./HomePageClient";
+"use client";
 
-export default function HomePage() {
-  return <HomePageClient />;
-}
+export { default } from "./HomePageClient";
