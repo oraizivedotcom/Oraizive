@@ -2,6 +2,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import SignUpToday from "./SignUpToday";
+import { PAPER_PNG } from "@/lib/data";
 export default function Footer() {
   return (
     <div className="relative w-full overflow-hidden bg-transparent">
@@ -23,18 +24,45 @@ export default function Footer() {
             />
             <path
               d="M272.33 51.7099L266.14 50.5599L260.69 45.9999L261.82 39.7699L256.82 35.7699L251.55 35.8799L248 30.2099L242.09 27.9199L240.37 22.7599L239.83 14.6199L231.46 5.99995L226.13 8.42995L221 6.12995L217 11.1799L210.07 9.74995L204 6.64995L191.62 8.64995L185.71 7.41995L180.78 15.0999L172.78 15.3299L167.62 17.2799L163.83 14.4199L158.21 15.3299L157.21 12.4699L153.55 10.9999L151.18 6.78995L144.08 7.32995L133 6.60995L118.74 7.99995L107.5 6.26995L94.2 7.17995L83.08 5.34995L69.71 6.99995L67.07 4.81995L59.31 7.17995L55.24 9.38995C53.7595 9.24879 52.3302 8.77353 51.06 7.99995C47.98 5.67995 44.06 8.83995 44.06 8.83995L43.14 13.8399L36.62 16.6899L32.62 25.1499L25 24.9999L20.68 27.0999L12.57 23.0999L8.1 25.4099L3.55 22.5899L0 21.5499V65.9199H282.5V54.9999L275.94 56.1299L272.33 51.7099Z"
-              fill="#EFEFEF"
+              fill="url(#footerPaperTexture)"
             />
           </g>
           <defs>
+            <pattern
+              id="footerPaperTexture"
+              patternUnits="userSpaceOnUse"
+              width="253"
+              height="142"
+            >
+              <rect width="253" height="142" fill="#EFEFEF" />
+              <image
+                href={PAPER_PNG}
+                width="253"
+                height="142"
+                opacity="0.8"
+                style={{ mixBlendMode: "multiply" }}
+              />
+            </pattern>
             <clipPath id="footerWaveClip">
               <rect width="282.5" height="85.92" fill="white" />
             </clipPath>
           </defs>
         </svg>
       </div>
-      <footer className="relative w-full z-10 text-foreground mt-20 md:mt-28 min-h-[60vh] pb-[48vh] bg-[#EFEFEF]">
-        <div className="max-w-6xl mx-auto py-5 px-6 md:px-12 lg:px-16">
+      <footer className="relative w-full z-10 text-foreground mt-20 md:mt-28 min-h-[36vw] pb-[24vw] bg-[#EFEFEF]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none select-none absolute inset-0"
+          style={{
+            backgroundImage: `url(${PAPER_PNG})`,
+            backgroundRepeat: "repeat",
+            backgroundSize: "cover",
+            opacity: 0.8,
+            mixBlendMode: "multiply",
+            zIndex: 1,
+          }}
+        />
+        <div className="relative z-[2] max-w-6xl mx-auto py-5 px-6 md:px-12 lg:px-16">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
             <div>
               <Link
@@ -166,9 +194,9 @@ export default function Footer() {
       {/*(Other close options if you want it a touch lighter or darker: #5a4239 or #4b3730) */}
       <h1
         style={{
-          textShadow: "2vh 2vh 0 #5a4239",
+          textShadow: "0.032em 0.032em 0 #5a4239",
         }}
-        className="bg-[url('/hero-texture.jpg')] bg-cover bg-center bg-clip-text text-transparent z-50 inline-block text-nowrap text-[63vh] absolute -bottom-0 right-0 align-bottom text-center pointer-events-none select-none w-full font-extrabold tracking-tighter leading-[45vh] -indent-[27vh]"
+        className="bg-[url('/hero-texture.jpg')] bg-cover bg-center bg-clip-text text-transparent z-50 inline-block text-nowrap text-[32vw] absolute -bottom-0 right-0 align-bottom text-center pointer-events-none select-none w-full font-extrabold tracking-tighter leading-[0.74] -indent-[0.32em]"
       >
         Oraizive
       </h1>

@@ -1344,8 +1344,8 @@ hr {
 }
 
 .mask-image-gradient-both {
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 100px, black calc(100% - 40px), transparent 100%);
-  mask-image: linear-gradient(to bottom, transparent 0, black 100px, black calc(100% - 40px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 100px, black calc(100% - 200px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 100px, black calc(100% - 200px), transparent 100%);
 }
 
 /* Enhanced List Styles */

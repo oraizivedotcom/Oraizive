@@ -157,10 +157,10 @@ export default function FeaturesSection() {
         aria-hidden="true"
         className="pointer-events-none select-none absolute inset-0 app-radius-lg mask-image-gradient-both"
         style={{
-          backgroundImage: `url(${NOISE_PNG})`,
+          backgroundImage: `url(${PAPER_PNG})`,
           backgroundRepeat: "repeat",
           backgroundSize: "128px 128px",
-          opacity: 0.07,
+          opacity: 0.7,
           mixBlendMode: "multiply",
           zIndex: 5,
         }}

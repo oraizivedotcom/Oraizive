@@ -1,5 +1,5 @@
 import MaxWContainer from "../ui/MaxWContainer";
-import { NOISE_PNG } from "@/lib/data";
+import { NOISE_PNG, PAPER_PNG } from "@/lib/data";
 import { cn } from "@/lib/utils";
 export default function MoreAboutMe() {
   return (
@@ -22,6 +22,18 @@ export default function MoreAboutMe() {
           >
             <div
               aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0"
+              style={{
+                backgroundImage: `url(${PAPER_PNG})`,
+                backgroundRepeat: "repeat",
+                backgroundSize: "cover",
+                opacity: 0.3,
+                mixBlendMode: "multiply",
+                zIndex: 1,
+              }}
+            />
+            <div
+              aria-hidden="true"
               className="pointer-events-none select-none absolute  inset-0 "
               style={{
                 backgroundImage: `url(${NOISE_PNG})`,
@@ -32,10 +44,10 @@ export default function MoreAboutMe() {
                 zIndex: 5,
               }}
             />
-            <div className="absolute top-0 bottom-0 left-10 md:left-16 w-px bg-[#f5a0a07d]" />
+            <div className="absolute top-0 bottom-0 left-10 md:left-16 w-px bg-[#f5a0a07d] z-[2]" />
 
             <div
-              className="w-full border border-border flex flex-col sm:flex-row items-center gap-6 sm:gap-10 px-6 sm:px-10"
+              className="relative z-[3] w-full border border-border flex flex-col sm:flex-row items-center gap-6 sm:gap-10 px-6 sm:px-10"
               style={{ paddingTop: "9px", paddingBottom: "9px" }}
             >
               <div className="flex flex-col justify-between py-6 pl-6 md:pl-12 gap-3 w-full sm:w-2/3">
@@ -65,7 +77,7 @@ export default function MoreAboutMe() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-3 bg-muted w-fit">
+                <div className="flex items-center gap-3 w-fit">
                   <div>
                     <p className="text-sm font-semibold text-foreground">
                       Moe H
