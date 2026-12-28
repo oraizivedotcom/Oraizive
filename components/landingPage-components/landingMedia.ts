@@ -44,7 +44,7 @@ export const FEATURE_VIDEOS = {
     poster:
       "https://res.cloudinary.com/dkbwj5yyg/video/upload/q_auto:good,w_900/v1795033115/oraizive_organization_bhtqgn.jpg",
   },
-  "Don't Loss Ur Stuff": {
+  "Search For Ur Things": {
     video:
       "https://res.cloudinary.com/dkbwj5yyg/video/upload/q_auto:good,vc_auto,w_1280/v1795031294/oraizive_search_ug94x7.mp4",
     poster:

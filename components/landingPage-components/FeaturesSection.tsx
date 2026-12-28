@@ -1,5 +1,5 @@
 "use client";
-import { Features } from "@/lib/data";
+import { Features, PAPER_PNG } from "@/lib/data";
 import { motion, useScroll, useTransform } from "framer-motion";
 import MaxWContainer from "@/components/ui/MaxWContainer";
 import SectionHeading from "./SectionHeading";
