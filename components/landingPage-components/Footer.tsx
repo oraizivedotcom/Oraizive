@@ -39,7 +39,7 @@ export default function Footer() {
                 href={PAPER_PNG}
                 width="253"
                 height="142"
-                opacity="0.8"
+                opacity="0.5"
                 style={{ mixBlendMode: "multiply" }}
               />
             </pattern>
@@ -57,7 +57,7 @@ export default function Footer() {
             backgroundImage: `url(${PAPER_PNG})`,
             backgroundRepeat: "repeat",
             backgroundSize: "cover",
-            opacity: 0.8,
+            opacity: 0.5,
             mixBlendMode: "multiply",
             zIndex: 1,
           }}

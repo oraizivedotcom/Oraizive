@@ -29,22 +29,9 @@ export default function MoreAboutMe() {
                 backgroundSize: "cover",
                 opacity: 0.3,
                 mixBlendMode: "multiply",
-                zIndex: 1,
-              }}
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none select-none absolute  inset-0 "
-              style={{
-                backgroundImage: `url(${NOISE_PNG})`,
-                backgroundRepeat: "repeat",
-                backgroundSize: "128px 128px",
-                opacity: 0.05,
-                mixBlendMode: "multiply",
                 zIndex: 5,
               }}
             />
-            <div className="absolute top-0 bottom-0 left-10 md:left-16 w-px bg-[#f5a0a07d] z-[2]" />
 
             <div
               className="relative z-[3] w-full border border-border flex flex-col sm:flex-row items-center gap-6 sm:gap-10 px-6 sm:px-10"
