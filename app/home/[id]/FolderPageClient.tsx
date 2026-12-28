@@ -3550,7 +3550,7 @@ function TimelineMiniCard({
     : item.title || (isLink ? (item as LinkItem).url : "Untitled");
 
   const cardClassName =
-    "group relative flex h-[210px] w-[168px] shrink-0 flex-col overflow-hidden border border-border bg-card transition-colors hover:border-muted-foreground/50 app-radius-lg";
+    "item-card group relative flex h-[210px] w-[168px] shrink-0 flex-col overflow-hidden border border-border bg-card transition-colors hover:border-muted-foreground/50 app-radius-lg";
 
   const cardContent = (
     <>
@@ -3959,7 +3959,7 @@ const FolderListCard = memo(function FolderListCard({
   );
 
   const cardStyles =
-    "group relative flex min-h-[112px] w-full cursor-pointer select-none items-center overflow-hidden border border-border bg-card transition-colors hover:border-muted-foreground/50 app-radius-lg text-card-foreground shadow";
+    "item-card group relative flex min-h-[112px] w-full cursor-pointer select-none items-center overflow-hidden border border-border bg-card transition-colors hover:border-muted-foreground/50 app-radius-lg text-card-foreground shadow";
 
   const cardInnerContent = (
     <CardContent className="flex w-full items-center gap-4 p-3">

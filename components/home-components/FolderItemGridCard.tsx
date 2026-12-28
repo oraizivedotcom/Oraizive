@@ -42,7 +42,7 @@ export type FolderItemCardItem = {
 };
 
 export const folderItemGridCardClassName =
-  "group relative flex cursor-pointer select-none flex-col overflow-hidden border border-border bg-card text-card-foreground transition-colors hover:border-muted-foreground/50 app-radius-lg";
+  "item-card group relative flex cursor-pointer select-none flex-col overflow-hidden border border-border bg-card text-card-foreground transition-colors hover:border-muted-foreground/50 app-radius-lg";
 
 function isEmptyWhiteboard(snapshot?: string) {
   if (!snapshot) return true;
