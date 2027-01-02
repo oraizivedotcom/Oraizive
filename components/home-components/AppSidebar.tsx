@@ -237,7 +237,7 @@ const SidebarHeaderSection = memo(function SidebarHeaderSection({
             className=" text-xs px-1 flex items-center gap-1"
           >
             Collapse sidebar
-            <ShortcutBadge keys="Ctrl+B" />
+            <ShortcutBadge keys="Ctrl+\" />
           </TooltipContent>
         </Tooltip>
       </div>
